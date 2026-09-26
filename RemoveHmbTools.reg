@@ -1,0 +1,23 @@
+Windows Registry Editor Version 5.00
+
+[-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite]
+
+[-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_FileOps]
+
+[-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_ArchiveExt]
+
+[-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_TextFormat]
+
+[-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_TextEncode]
+
+[-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_OpenWith]
+
+[-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_FileInfo]
+
+[-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_ImageMedia]
+
+[-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_NetworkWeb]
+
+[-HKEY_CLASSES_ROOT\*\shell\HMB_WinMenu_Suite]
+
+[-HKEY_CLASSES_ROOT\Directory\shell\HMB_WinMenu_Suite]
