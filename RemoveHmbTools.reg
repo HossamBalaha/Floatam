@@ -1,23 +1,23 @@
 Windows Registry Editor Version 5.00
 
-[-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite]
+; ============================================================
+; HMB WinMenu Suite - Uninstaller
+; Removes ALL HMB WinMenu Suite context-menu entries.
+; Lines starting with ; are comments and are ignored by regedit.
+; ============================================================
 
+; --- Current installer top-level keys (v2.x) -----------------
 [-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_FileOps]
-
 [-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_ArchiveExt]
-
 [-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_TextFormat]
-
 [-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_TextEncode]
-
 [-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_OpenWith]
-
 [-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_FileInfo]
-
 [-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_ImageMedia]
 
+; --- Legacy keys from previous versions (kept for safety) ---
+[-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite]
 [-HKEY_CLASSES_ROOT\AllFileSystemObjects\shell\HMB_WinMenu_Suite_NetworkWeb]
-
 [-HKEY_CLASSES_ROOT\*\shell\HMB_WinMenu_Suite]
-
 [-HKEY_CLASSES_ROOT\Directory\shell\HMB_WinMenu_Suite]
+[-HKEY_CLASSES_ROOT\Directory\Background\shell\HMB_WinMenu_Suite]
