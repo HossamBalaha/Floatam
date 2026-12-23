@@ -38,6 +38,11 @@ jobs:
     steps:
       - name: "Checkout repository"
         uses: "actions/checkout@v7"
+      - name: "Install the gate suite dependencies"
+        # The gate suite parses the workflow files (gate 8), which needs PyYAML; the docs
+        # pins pull it in (myst-parser depends on it). Nothing else is required here.
+        run: |
+          python -m pip install -r docs/requirements.txt
       - name: "Run the gate suite first (a broken tree never deploys)"
         run: |
           python scripts/verify-suite.py

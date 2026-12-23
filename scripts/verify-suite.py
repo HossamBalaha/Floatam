@@ -9,6 +9,9 @@
 #   6. links    — every relative link and image reference in the markdown set resolves
 #   7. hygiene  — no forbidden artifacts (AGENTS.md/UPDATES.md residue, session logs, build output,
 #                 TODO/XXX placeholders, competitor names in the shipped tree)
+#   8. workflows— every workflow run block parses under the shell the runner will use (the
+#                 release pipeline died on a \"-escaped line that bash rejected as a syntax error;
+#                 this gate runs bash -n on every run block so that bug class never ships again)
 # Usage: python scripts/verify-suite.py [--changelog-only]
 
 # The argument parser.
@@ -456,6 +459,71 @@ def GateHygiene():
         Fail("hygiene", "another product's name in the shipped tree: %s (%r)" % (os.path.relpath(filePath, PROJECT_ROOT), match.group(0)))
 
 
+def GateWorkflows():
+  """Gate 8: every workflow run block parses as the shell the runner will use."""
+  # The banner.
+  print("gate 8: workflows (every run block parses as the shell the runner will use)")
+  # The yaml loader import (a stdlib-adjacent import; CI installs it with the docs pins).
+  try:
+    import yaml
+  except ImportError:
+    # The failure path.
+    Fail("workflows", "PyYAML is required for the workflow gate (pip install pyyaml)")
+    return
+  # The expression placeholder (matrix legs become a word; other contexts become a word too).
+  def Placeholder(expression):
+    # The substitution.
+    return "MatrixLeg" if "matrix." in expression else "ContextToken"
+  # The workflow directory.
+  workflowDir = os.path.join(PROJECT_ROOT, ".github", "workflows")
+  # The checked count.
+  checked = 0
+  # The walk.
+  for fileName in sorted(os.listdir(workflowDir)):
+    # Only yaml.
+    if not fileName.endswith((".yml", ".yaml")):
+      # Skip.
+      continue
+    # The document.
+    try:
+      with open(os.path.join(workflowDir, fileName), encoding="utf-8") as handle:
+        document = yaml.safe_load(handle)
+    except (OSError, yaml.YAMLError) as error:
+      # The failure path.
+      Fail("workflows", "%s is not parseable YAML: %s" % (fileName, error))
+      continue
+    # The jobs.
+    for jobId, job in (document.get("jobs") or {}).items():
+      # The steps.
+      for step in job.get("steps") or []:
+        # The run body.
+        runBody = step.get("run")
+        if not runBody:
+          # Skip (action steps have no run body).
+          continue
+        # The shell (the default on ubuntu runners is bash; a non-bash shell cannot be
+        # checked with bash -n and is reported as checked-skipped, never silently OK).
+        shell = step.get("shell", "bash")
+        if shell not in ("bash", "sh"):
+          # Report.
+          print("  SKIP %s [%s] %r runs under %s (not bash-checkable here)" % (fileName, jobId, step.get("name", "?"), shell))
+          continue
+        # The count.
+        checked += 1
+        # The substitution (the runner replaces each expression before the shell ever runs).
+        script = re.sub(r"\$\{\{([^}]*)\}\}", lambda match: Placeholder(match.group(1)), runBody)
+        # The syntax check.
+        result = subprocess.run(["bash", "-n"], input=script, capture_output=True, text=True)
+        # The failure path.
+        if result.returncode != 0:
+          # Record.
+          Fail("workflows", "%s [%s] %r does not parse: %s" % (fileName, jobId, step.get("name", "?"), result.stderr.strip().replace("\n", " | ")))
+  # The clean report.
+  if checked and not any(failure.startswith("[workflows]") for failure in failures):
+    # Report.
+    Ok("%d run blocks parse under the shell that will run them" % checked)
+
+
 def Main():
   """Run the gates."""
   # The parser.
@@ -480,6 +548,7 @@ def Main():
     GateVersion()
     GateLinks()
     GateHygiene()
+    GateWorkflows()
   # The verdict.
   if failures:
     # Report.

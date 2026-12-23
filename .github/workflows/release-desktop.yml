@@ -37,6 +37,10 @@ jobs:
           node-version: "24"
       - name: "Get the version and product name from package.json"
         id: "pkg"
+        # The matrix includes windows-latest: without shell: bash this runs under
+        # PowerShell, where $(), $GITHUB_OUTPUT and >> redirections do not behave as
+        # written. bash is pinned so every platform runs the identical script.
+        shell: "bash"
         run: |
           echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
           echo "product=$(node -p "require('./package.json').build.productName")" >> "$GITHUB_OUTPUT"
@@ -65,6 +69,7 @@ jobs:
           cat "checksums-${{ matrix.platform }}.txt"
       - name: "Write the release body (the four questions)"
         if: "startsWith(github.ref, 'refs/tags/')"
+        shell: "bash"
         run: |
           mkdir -p dist-desktop
           cat > dist-desktop/release-body.md <<'BODY'
@@ -111,6 +116,7 @@ jobs:
           if-no-files-found: "error"
       - name: "Wait for the tag's release to exist (never auto-publish)"
         if: "startsWith(github.ref, 'refs/tags/')"
+        shell: "bash"
         env:
           GH_TOKEN: "${{ github.token }}"
         run: |

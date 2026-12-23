@@ -61,8 +61,12 @@ jobs:
         uses: "actions/checkout@v7"
       - name: "Read the version from package.json"
         id: "pkg"
+        # In a block scalar backslashes are literal, so \" does NOT escape anything -
+        # bash sees a literal quote, the node argument turns unquoted and the bare "("
+        # is a syntax error ("syntax error near unexpected token `('"). Inside $(...)
+        # quoting restarts, so plain nested double quotes are the correct form here.
         run: |
-          echo "version=$(node -p \"require('./package.json').version\")" >> "$GITHUB_OUTPUT"
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
       - name: "Extract the changelog section for this version"
         run: |
           VERSION="${{ steps.pkg.outputs.version }}"
