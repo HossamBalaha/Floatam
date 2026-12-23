@@ -894,7 +894,7 @@
           minimapCanvas.style.width = "64px";
           minimapCanvas.style.height = "420px";
           minimapCanvas.style.borderRadius = "8px";
-          minimapCanvas.style.border = "1px solid rgba(127,127,127,0.25)";
+          minimapCanvas.style.border = "1px solid var(--border)";
           minimapCanvas.style.cursor = "pointer";
           // The accessible name (the map is an image of the data).
           minimapCanvas.setAttribute("role", "img");

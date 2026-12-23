@@ -458,6 +458,37 @@
     // The debounced bounds persister for this window.
     const persist = MakePersister(spec.AppId);
 
+    // The scroll-state tracker: the window carries the WindowScrolls class exactly when its
+    // content pane actually overflows (a vertical scrollbar is live). The redesigned resize
+    // grip reads the class so it can hug the scrollbar gutter's edge — one visual column at
+    // the window's right edge — instead of sitting beside a dead band; windows without a
+    // scrollbar keep their full corner (the grip paints nothing by default).
+    const updateScrollState = () => {
+      // The overflow verdict (scrollHeight over clientHeight means the rail is live).
+      const scrolls = content.scrollHeight > content.clientHeight + 1;
+      // Apply or clear the state class (idempotent toggling, no layout thrash).
+      root.classList.toggle("WindowScrolls", scrolls);
+    };
+    // Run it once the content has its first layout.
+    requestAnimationFrame(updateScrollState);
+    // Re-check on every content mutation (tools mount, results grow, images load).
+    const scrollObserver = new MutationObserver(window.Floatam.Utils.Debounce(updateScrollState, 80));
+    // Observe the content pane only (the window body is the one surface that can overflow).
+    scrollObserver.observe(content, { childList: true, subtree: true, attributes: true, attributeFilter: ["style", "class"] });
+    // Re-check on window resizes too (a resize can add or remove the rail mid-session).
+    const onWindowResize = () => updateScrollState();
+    // Listen passively (the check reads layout, never blocks the resize).
+    window.addEventListener("resize", onWindowResize, { passive: true });
+    // Clean the observer and the listener when the window closes (no leak): the record's Close
+    // runs the registered teardown stack before the root leaves the DOM.
+    record.OnTeardown = record.OnTeardown || [];
+    record.OnTeardown.push(() => {
+      // Disconnect the observer.
+      scrollObserver.disconnect();
+      // Drop the listener.
+      window.removeEventListener("resize", onWindowResize);
+    });
+
     // Wire dragging through pointer capture on the title bar.
     titleBar.addEventListener("pointerdown", (event) => {
       // Ignore drags that start on buttons or menus.
@@ -738,6 +769,18 @@
         // The app vetoed the close.
         return;
       }
+      // Run the registered teardown stack (observers, listeners the window registered) — each
+      // entry is wrapped so one broken hook never blocks the rest of the cleanup.
+      (record.OnTeardown || []).forEach((teardown) => {
+        // Wrap defensively.
+        try {
+          // Run it.
+          teardown();
+        } catch (teardownError) {
+          // Report, keep closing.
+          console.error("Floatam: a window teardown hook failed:", teardownError);
+        }
+      });
       // Drop the record from the registry.
       liveWindows.delete(spec.AppId);
       // Play the close animation then remove.

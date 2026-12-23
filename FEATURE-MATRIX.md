@@ -38,7 +38,7 @@ against the code by `scripts/verify-suite.py` (gate 3) — this table and the co
 | Extract TAR / GZIP | Native | `.tar`, `.tar.gz`, `.tgz`, `.gz` |
 | Archive Integrity Verifier | Native | Per-entry CRC-32, in memory |
 | Split Archive Creator | Native | Parts + SHA-256 manifest; rejoin verifies |
-| AES-256 Password ZIP | Native | WinZip AE-2 through WebCrypto (reading also covers AES-128/192 and ZipCrypto) |
+| AES-256 Password ZIP | Native | AE-2 (the encrypted-ZIP industry standard) through WebCrypto (reading also covers AES-128/192 and ZipCrypto) |
 | Batch Extension Mapper | In-place | A mapping list (`jpeg:jpg, …`) |
 | Change Extension to .txt / .md / .html | In-place | The classic single renames (3 tools) |
 

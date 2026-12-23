@@ -8,7 +8,7 @@
 // matters whenever corrected content ships under an already-published version: a same-name cache
 // would keep serving the previously cached assets to installed apps forever. Bump the suffix whenever
 // the published 0.2.0 content changes and the version itself intentionally stays put.
-const CACHE_NAME = "floatam-v0.2.0-r8";
+const CACHE_NAME = "floatam-v0.2.0-r9";
 
 // The precache list: the application shell paths (relative, subpath-safe).
 const PRECACHE_URLS = [

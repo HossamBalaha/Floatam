@@ -12,6 +12,20 @@ below — one release, one date, no intermediate versions.
 ## [0.2.0] - 2026-12-23
 
 ### Fixed
+- The diff results table renders through the theme tokens: the additions, removals and changes carry the active theme's success/danger/accent colors with a 3px marker edge (the old hardcoded rgb() backgrounds read wrong on every dark theme and ignored the high-contrast and color-blind-safe modes); the high-contrast mode adds weight and strike-through so the semantics survive without color alone, and the line-number cells are right-aligned through a compound selector that outranks the shared table default.
+- The window resize grip redesigned: the old permanent 26x26 corner triangle (dead space beside the scrollbar gutter on every window) is now an invisible-by-default corner affordance — a compact notch grip fades in on window hover, sharpens with the accent on handle hover, tracks the scrollbar gutter when the content scrolls (one visual column at the window's right edge), and keeps its full corner when no scrollbar exists; a scroll-state tracker applies the WindowScrolls class from the real overflow verdict, and the window's teardown stack now disconnects observers and listeners on close.
+- The support QR code replaced with the sharper 720x720 branded version (scans verified to the same destination).
+- The desktop build chain documented completely: the missing clean-dist-desktop.mjs step was the classic cause of "the build finished but no portable/Setup artifacts appeared" (a held-open installer kills NSIS after the slow build) — the README, the desktop guide's step table and the three-symptom troubleshooting table all state it, and the Bun one-liner in the docs now includes the sweep.
+- The settings reference rewritten from the code's own inventory: 8 tabs (the Privacy and Desktop tabs were missing from the doc), 38 rows plus the About card, every control shape and default verified against Core/SettingsDialog.js and Core/AccessibilitySuite.js.
+- The docs-versus-code sweep: the shortcut range corrected (Alt+1…9, not 1…7), the theme count corrected (13 themes including OLED Pure Black, not 12), the core module count corrected (26 script tags), five missing module-map rows added, and the settings/theme/shortcut pages regenerated from the registries.
+- Six dead stylesheet rules removed (the orphaned .ThemeSwatch trio, the .NumberInput trio the design-system stepper replaced, .HexDumpArea/.HexRow from the pre-virtualization hex design, .CropInput) — every removal verified by a full-tree reference scan.
+- Four hardcoded gray borders replaced with the theme token (the color studio's saved-swatch and palette-swatch borders, the hex mini-map border).
+- The competitor-name sweep: every archive-suite vendor name removed from the tree (the encrypted-ZIP extension is now described as the AE-x industry standard; the magic-bytes table names formats, not products), and the hygiene gate extended to scan the markdown set with the vendor names added to its pattern list — a planted test name is caught and fails the build.
+- The GitHub Actions pins advanced: actions/setup-node v5 -> v7 across the three workflows (the dependabot PR applied at the source).
+- The Twitter card image meta carries the absolute URL (a relative og-image path breaks the card on some resolvers).
+- The service worker cache revision bumped (r9) so installed PWAs pick up the corrected assets under the same version.
+- KNOWN-ISSUES.md restructured: one continuous numbered sequence (the old numbering skipped 18-29 in a second table and jumped 17 -> 30), grouped by theme — the browser sandbox, the desktop shell, the engines, the tools' honest scope, storage and installability — with every claim re-verified against the code and the two hardening-pass rows (the themed diff table, the redesigned resize grip) recorded as resolved.
+- The README overhauled to the simple mirrored shape: the hero badges link their sections, the descriptive detail moved to the docs (the documentation table), the settings-at-a-glance table, the security-and-privacy guarantees table, the full author card, and the coffee QR in the footer; the "Why the name?" line names Hossam, not "the author".
 - The transparent splash can never be stranded: a maximize request still falls back to the framed window (the Electron compositing limit), but the switch is now a temporary excursion — unmaximizing returns the shell to the transparent splash, and only an explicit mode choice (tray, settings dialog, `--standard`) stays framed across launches.
 - The screen color picker hardened: a re-entrancy guard stops stacked picks, an empty capture now reports the actionable cause (the Wayland limit) instead of a silent "cancelled", the macOS Screen Recording permission is checked before the shell hides, every display pairs with its own frozen frame (the primary's pixels are never stretched over a secondary), the overlays pin at the screen-saver z-level, the overlay under the cursor takes the keyboard focus, the magnifier loupe flips at the screen edges, and the reported coordinates are real screen positions.
 - The dock no longer covers window content: a visible dock hugging the bottom band of the desktop now publishes a reserved band that the window placements, the drag clamps, the cascades and the maximized geometry all respect — the bottom row of tool cards and the Copy/Save actions stopped sliding under the dock.
@@ -104,7 +118,7 @@ fixture-tested in the repo.
 - **Streaming archive extraction** — ZIPs and TARs over 256 MiB extract entry-by-entry through
   `File.slice()` and File System Access writable streams on Chromium-family browsers: only one
   entry lives in RAM at a time, so multi-gigabyte archives stop depending on total RAM.
-- **Legacy archive reading** — AES-128 and AES-192 (the WinZip strength field), and legacy
+- **Legacy archive reading** — AES-128 and AES-192 (the AE-x strength field), and legacy
   ZipCrypto archives decrypt read-only with the header check, the CRC-32 verification and an
   explicit cryptographically-broken warning in the report (the suite still refuses to create
   ZipCrypto).
@@ -216,7 +230,7 @@ fixture-tested in the repo.
     with verified header checksums, plus RFC 1952 GZIP framing with CRC + size verification),
     Archive Integrity Verifier (per-entry CRC-32 in memory, never extracting to disk), Split
     Archive Creator (numbered parts + a SHA-256 manifest; rejoin verifies the hash), AES-256
-    Password ZIP (the WinZip AE-2 extension: PBKDF2-HMAC-SHA1 ×1000, AES-256-CTR from counter 1,
+    Password ZIP (the AE-2 encrypted-ZIP extension: PBKDF2-HMAC-SHA1 ×1000, AES-256-CTR from counter 1,
     HMAC-SHA1 auth — all through WebCrypto; the suite's own extractor opens what it creates),
     Batch Extension Mapper (a mapping list like `jpeg:jpg, htm:html`).
   - **Text Workbench** — Advanced Regex Replace (`$1`…`$9` substitution, global + multiline),

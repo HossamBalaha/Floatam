@@ -31,20 +31,31 @@ npm run start:floating   # boots straight into the compact mini panel
 
 ## Build the binaries
 
-The chain mirrors the reference application exactly:
+The chain mirrors the reference application exactly (the one-liner the docs ship is the **full** chain — every step is load-bearing; skipping one produces exactly the "no icon / no artifacts" symptoms below):
 
 ```{code-block} bash
 npm install            # once per checkout: the two devDependencies (Electron + electron-builder)
-python scripts/gen-favicons.py && npm run build && node scripts/dereference-standalone.js && npx electron-builder --win --publish never
+python scripts/gen-favicons.py && npm run build && node scripts/clean-dist-desktop.mjs && node scripts/dereference-standalone.js && npx electron-builder --win --publish never
 ```
 
-| Step | What it does |
-| --- | --- |
-| `gen-favicons.py` | One `Assets/logo.svg` → the whole icon suite (web favicon.ico, desktop icon.ico at 256 px, transparent splash logo) |
-| `npm install` | The once-per-checkout step: fetches the two devDependencies the packager reads (a fresh checkout without it produces no artifacts)
-| `npm run build` | Validates the tree (every JS parses, the wiring is complete, the tool count matches the docs) |
-| `dereference-standalone.js` | Replaces any symlink with a real copy (the packager does not follow links) |
-| `electron-builder --<os>` | Builds the portable + installer flavors with the embedded icon |
+Or the same chain through the npm scripts: `npm run desktop:build && npm run dist:win` (Bun users: `npm run desktop:build:bun && bunx electron-builder --win --publish never`).
+
+| Step | What it does | What breaks without it |
+| --- | --- | --- |
+| `gen-favicons.py` | One `Assets/logo.svg` → the whole icon suite (web favicon.ico, desktop icon.ico at 256 px, transparent splash logo) | The packager finds no `Assets/icon.ico` and falls back to Electron's generic icon |
+| `npm install` | The once-per-checkout step: fetches the two devDependencies the packager reads | `electron-builder: command not found`; nothing builds at all |
+| `npm run build` | Validates the tree (every JS parses, the wiring is complete, the tool count matches the docs) | A broken tree ships silently |
+| `clean-dist-desktop.mjs` | Sweeps the output folder **before** packaging | The classic failure: a held-open `Setup.exe` from a manual run makes NSIS fail **after** the slow build — the run "finishes" with no portable/Setup artifacts |
+| `dereference-standalone.js` | Replaces any symlink with a real copy (the packager does not follow links) | On a checkout with symlinks the bundle ships broken files |
+| `electron-builder --<os>` | Builds the portable + installer flavors with the embedded icon | — |
+
+### The three "it built nothing" symptoms
+
+| Symptom | The cause | The fix |
+| --- | --- | --- |
+| **No portable `.exe` / no `Setup.exe` in `dist-desktop/`** | A stale or held-open `dist-desktop/` (a manual run's installer still open, an Explorer window inside the folder) — NSIS fails at the very end, after the long build, and the folder keeps only the half-written leftovers | Close anything holding the folder, then run the full chain **with** `clean-dist-desktop.mjs` — or just `npm run desktop:build && npm run dist:win`, which sweeps automatically |
+| **The executable carries the generic Electron icon** | The build ran before `gen-favicons.py` ever produced `Assets/icon.ico`, or the packager could not find it | Run `python scripts/gen-favicons.py` first (the chain's first step); a hand-built executable that still misses it can be patched after the fact: `python scripts/embed-icon.py` (the documented rcedit path) |
+| **The download shows a generic icon while it downloads (the browser's own placeholder)** | Browser behavior, not a packaging defect: the browser has not read the file's bytes yet | Nothing to fix — the real embedded icon appears on completion; verify integrity with the SHA-256 checksum instead ([the icon-phase table](download.md)) |
 
 CI runs the same chain per OS through [the release pipeline](https://github.com/HossamBalaha/Floatam/blob/main/.github/workflows/release-desktop.yml) — never from this machine only.
 

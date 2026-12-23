@@ -26,6 +26,8 @@
   --dangerSoft: rgba(185, 28, 28, 0.1);
   --success: #047857;
   --warning: #b45309;
+  --successSoft: rgba(4, 120, 87, 0.14);
+  --warningSoft: rgba(180, 83, 9, 0.16);
   --shadow: 0 18px 48px rgba(23, 42, 74, 0.16), 0 2px 8px rgba(23, 42, 74, 0.08);
   --shadowSmall: 0 6px 18px rgba(23, 42, 74, 0.12);
   --focusRing: rgba(13, 148, 136, 0.55);
@@ -51,6 +53,8 @@
   --dangerSoft: rgba(248, 113, 113, 0.14);
   --success: #34d399;
   --warning: #fbbf24;
+  --successSoft: rgba(52, 211, 153, 0.16);
+  --warningSoft: rgba(251, 191, 36, 0.16);
   --shadow: 0 22px 56px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.4);
   --shadowSmall: 0 8px 22px rgba(0, 0, 0, 0.45);
   --focusRing: rgba(45, 212, 191, 0.6);
@@ -76,6 +80,8 @@
   --dangerSoft: rgba(255, 84, 112, 0.15);
   --success: #19ffb2;
   --warning: #ffd166;
+  --successSoft: rgba(25, 255, 178, 0.14);
+  --warningSoft: rgba(255, 209, 102, 0.14);
   --shadow: 0 22px 60px rgba(10, 0, 24, 0.7), 0 0 18px rgba(255, 47, 179, 0.12);
   --shadowSmall: 0 8px 24px rgba(10, 0, 24, 0.6);
   --focusRing: rgba(255, 47, 179, 0.65);
@@ -101,6 +107,8 @@
   --dangerSoft: rgba(255, 107, 107, 0.12);
   --success: #22ff55;
   --warning: #ffe066;
+  --successSoft: rgba(34, 255, 85, 0.14);
+  --warningSoft: rgba(255, 224, 102, 0.14);
   --shadow: 0 22px 60px rgba(0, 12, 0, 0.8), 0 0 16px rgba(34, 255, 85, 0.1);
   --shadowSmall: 0 8px 22px rgba(0, 12, 0, 0.7);
   --focusRing: rgba(34, 255, 85, 0.6);
@@ -126,6 +134,8 @@
   --dangerSoft: rgba(179, 38, 30, 0.1);
   --success: #2f7d32;
   --warning: #b45309;
+  --successSoft: rgba(47, 125, 50, 0.16);
+  --warningSoft: rgba(180, 83, 9, 0.16);
   --shadow: 0 16px 40px rgba(90, 62, 20, 0.22), 0 2px 6px rgba(90, 62, 20, 0.14);
   --shadowSmall: 0 6px 16px rgba(90, 62, 20, 0.18);
   --focusRing: rgba(226, 87, 30, 0.55);
@@ -151,6 +161,8 @@
   --dangerSoft: rgba(203, 75, 22, 0.1);
   --success: #859900;
   --warning: #b58900;
+  --successSoft: rgba(133, 153, 0, 0.18);
+  --warningSoft: rgba(181, 137, 0, 0.18);
   --shadow: 0 16px 40px rgba(88, 110, 117, 0.18), 0 2px 6px rgba(88, 110, 117, 0.1);
   --shadowSmall: 0 6px 16px rgba(88, 110, 117, 0.14);
   --focusRing: rgba(38, 139, 210, 0.55);
@@ -176,6 +188,8 @@
   --dangerSoft: rgba(220, 50, 47, 0.16);
   --success: #859900;
   --warning: #b58900;
+  --successSoft: rgba(133, 153, 0, 0.18);
+  --warningSoft: rgba(181, 137, 0, 0.18);
   --shadow: 0 22px 56px rgba(0, 8, 10, 0.6), 0 3px 10px rgba(0, 8, 10, 0.45);
   --shadowSmall: 0 8px 22px rgba(0, 8, 10, 0.5);
   --focusRing: rgba(42, 161, 152, 0.6);
@@ -201,6 +215,8 @@
   --dangerSoft: rgba(220, 50, 47, 0.15);
   --success: #a6e22e;
   --warning: #e6db74;
+  --successSoft: rgba(133, 153, 0, 0.18);
+  --warningSoft: rgba(181, 137, 0, 0.18);
   --shadow: 0 22px 56px rgba(0, 0, 0, 0.55), 0 3px 10px rgba(0, 0, 0, 0.4);
   --shadowSmall: 0 8px 22px rgba(0, 0, 0, 0.45);
   --focusRing: rgba(249, 38, 114, 0.6);
@@ -226,6 +242,8 @@
   --dangerSoft: rgba(248, 81, 73, 0.14);
   --success: #3fb950;
   --warning: #d29922;
+  --successSoft: rgba(63, 185, 80, 0.16);
+  --warningSoft: rgba(187, 128, 9, 0.18);
   --shadow: 0 22px 56px rgba(1, 4, 9, 0.7), 0 3px 10px rgba(1, 4, 9, 0.5);
   --shadowSmall: 0 8px 22px rgba(1, 4, 9, 0.55);
   --focusRing: rgba(88, 166, 255, 0.6);
@@ -253,6 +271,8 @@
   --dangerSoft: rgba(185, 28, 28, 0.1);
   --success: #15803d;
   --warning: #a16207;
+  --successSoft: rgba(59, 130, 246, 0.16);
+  --warningSoft: rgba(251, 146, 60, 0.18);
   --shadow: 0 18px 48px rgba(70, 60, 40, 0.18), 0 2px 8px rgba(70, 60, 40, 0.1);
   --shadowSmall: 0 6px 18px rgba(70, 60, 40, 0.14);
   --focusRing: rgba(180, 83, 9, 0.55);
@@ -278,6 +298,8 @@
   --dangerSoft: rgba(163, 0, 0, 0.1);
   --success: #005c00;
   --warning: #6b4300;
+  --successSoft: rgba(0, 0, 0, 0.08);
+  --warningSoft: rgba(0, 0, 0, 0.08);
   --shadow: 0 0 0 2px #000000;
   --shadowSmall: 0 0 0 2px #000000;
   --focusRing: #0000cc;
@@ -303,6 +325,8 @@
   --dangerSoft: rgba(255, 123, 123, 0.18);
   --success: #6bff8f;
   --warning: #ffd166;
+  --successSoft: rgba(255, 255, 255, 0.10);
+  --warningSoft: rgba(255, 255, 255, 0.10);
   --shadow: 0 0 0 2px #ffffff;
   --shadowSmall: 0 0 0 2px #ffffff;
   --focusRing: #ffe600;
@@ -328,6 +352,8 @@
   --dangerSoft: rgba(255, 107, 107, 0.16);
   --success: #35e08c;
   --warning: #ffd166;
+  --successSoft: rgba(34, 255, 85, 0.12);
+  --warningSoft: rgba(255, 224, 102, 0.12);
   --shadow: 0 10px 34px rgba(0, 0, 0, 0.9);
   --shadowSmall: 0 4px 14px rgba(0, 0, 0, 0.85);
   --focusRing: #00e5a0;
@@ -435,7 +461,9 @@ body[data-dyslexia="1"] {
   --danger: #b45309;
   --dangerSoft: rgba(180, 83, 9, 0.12);
   --success: #1d4ed8;
+  --successSoft: rgba(29, 78, 216, 0.16);
   --warning: #0e7490;
+  --warningSoft: rgba(14, 116, 144, 0.16);
 }
 
 /* Underlined links switch. */
@@ -1093,22 +1121,82 @@ html[data-highcontrast="1"] #DesktopLayer::after {
   min-height: 0;
 }
 
+/* The window resize handle — the redesigned corner grip.
+   The old design painted a permanent 26x26 diagonal triangle in every window's corner: it sat
+   beside the scrollbar gutter as a dead, always-on block and read as wasted space on windows
+   without scrollbars (most of them). The redesign:
+   - the hit zone stays generous (22x22, the same pointer target as before) but paints NOTHING
+     by default — an invisible affordance, like a desktop OS corner;
+   - a compact three-notch grip fades in only when the window itself is hovered (the affordance
+     appears when the user is in reach), and sharpens on the handle's own hover;
+   - the grip hugs the exact corner, so a window WITH a vertical scrollbar reads as one column
+     (the grip rides the gutter's left edge) and a window WITHOUT one keeps the full corner —
+     no dead triangle, no wasted band either way;
+   - the notches draw through the theme's border-strong token, so all 13 themes render it. */
 .WindowResizeHandle {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 26px;
-  height: 26px;
+  width: 22px;
+  height: 22px;
   cursor: nwse-resize;
   touch-action: none;
-  background: linear-gradient(135deg, transparent 50%, var(--borderStrong) 50%);
   border-bottom-right-radius: 14px;
+  background: transparent;
+}
+
+/* The grip notches: two diagonal strokes that suggest "drag from here" without filling the
+   corner (a CSS-drawn grip — no image, no extra element). */
+.WindowResizeHandle::before {
+  content: "";
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 12px;
+  height: 12px;
+  border-right: 2px solid var(--borderStrong);
+  border-bottom: 2px solid var(--borderStrong);
+  border-bottom-right-radius: 2px;
+  opacity: 0;
+  transform: scale(0.7);
+  transition: opacity 140ms ease, transform 140ms ease;
+}
+
+/* The window hovered: the grip appears (the affordance shows only in reach). */
+.FloatWindow:hover .WindowResizeHandle::before {
+  opacity: 0.45;
+  transform: scale(1);
+}
+
+/* The handle hovered: the grip sharpens and picks up the accent — the drag invitation. */
+.WindowResizeHandle:hover::before {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
+/* While a resize is active, the grip stays sharp and the window states it (a live edge). */
+.WindowResizing .WindowResizeHandle::before {
+  opacity: 1;
+  border-color: var(--accent);
+  transform: scale(1.05);
+}
+
+/* Windows whose content SCROLLS: the grip reads as the gutter's corner cap — the scrollbar
+   above it and the grip below it form one visual column at the window's right edge, so the
+   space the scrollbar reserves is fully used instead of showing a dead triangle beside it. */
+.WindowScrolls .WindowResizeHandle::before {
+  right: 6px;
 }
 
 /* The resize handle states its keyboard focus like every other control. */
 .WindowResizeHandle:focus-visible {
   outline: 2px solid var(--focusRing);
   outline-offset: -2px;
+}
+
+/* The reduced-motion switch keeps the grip from animating. */
+[data-reducemotion="1"] .WindowResizeHandle::before {
+  transition: none;
 }
 
 /* The maximize button states its pressed state like the footer toggles do. */
@@ -1889,32 +1977,6 @@ html[data-highcontrast="1"] #DesktopLayer::after {
   gap: 10px;
 }
 
-.ThemeSwatch {
-  position: relative;
-  height: 54px;
-  border: 2px solid var(--border);
-  border-radius: 11px;
-  overflow: hidden;
-  transition: transform 160ms ease, border-color 140ms ease;
-}
-
-.ThemeSwatch:hover {
-  transform: translateY(-2px) scale(1.03);
-}
-
-.ThemeSwatchActive {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accentSoft);
-}
-
-.ThemeSwatchBand {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 34px;
-  left: -6px;
-  transform: skewX(-9deg);
-}
 
 .SettingsFooter {
   display: flex;
@@ -2561,23 +2623,6 @@ select.FindInput {
   min-width: 38px;
 }
 
-.NumberInput {
-  width: 88px;
-  padding: 7px 9px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--surface);
-  outline: none;
-}
-
-.NumberInput:focus {
-  border-color: var(--accent);
-}
-
-.NumberInput:focus-visible {
-  outline: 2px solid var(--focusRing);
-  outline-offset: 1px;
-}
 
 .OutputHeader {
   display: flex;
@@ -3513,19 +3558,11 @@ html[data-compact="1"]:not([data-shell="desktop"]) .FloatWindow {
 
 /* Long output lines wrap instead of demanding a horizontal rail (the output area was the one
    surface that still grew a horizontal scrollbar on long hex or base64 lines). */
-pre.OutputArea,
-.HexDumpArea {
+pre.OutputArea {
   overflow-x: hidden;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-all;
-}
-
-/* The hex editor's fixed columns stay on one line by design; its pane scrolls vertically and
-   wraps column groups on narrow widths rather than scrolling sideways. */
-.HexRow {
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 
 /* ============================================================
@@ -3660,13 +3697,6 @@ html[data-compact="1"] .DockCustomize {
    pointer and the compact alignment stay here. */
 .InlineOption input[type="checkbox"] {
   cursor: pointer;
-}
-
-/* The four crop-edge number inputs share the find-input shape at a tighter width. */
-.FindInput.CropInput {
-  width: 78px;
-  min-width: 78px;
-  text-align: center;
 }
 
 /* The whitespace-visualizer tint: the marked view reads differently from raw text. */
@@ -4095,6 +4125,72 @@ html[data-shellmode="floating"] .TutorialBar {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+/* The diff results table (Apps/DiffApp.js): the semantic classes carry the colors through the
+   theme tokens so every one of the 13 themes renders the additions, removals and changes with
+   its own palette — the old hardcoded rgb() backgrounds read wrong on the dark themes (green on
+   Matrix, red on Solarized) and ignored the high-contrast and color-blind-safe modes entirely. */
+
+/* Line-number cells: muted, narrow, right-aligned — numbers stay readable at a glance. The
+   compound selector outranks the .TableScroll td default (left) so the numbers always align. */
+td.DiffLineNo,
+.TableScroll td.DiffLineNo {
+  opacity: 0.6;
+  text-align: right;
+  white-space: nowrap;
+  width: 1%;
+}
+
+/* Content cells: monospace, preserved indentation, wrapped long lines. */
+.DiffCell {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* Added lines: the theme's success tint plus a 3px marker edge. */
+.DiffCellAdded {
+  background: var(--successSoft, rgba(52, 211, 153, 0.16));
+  border-left: 3px solid var(--success);
+}
+
+/* Removed lines: the theme's danger tint plus a 3px marker edge. */
+.DiffCellRemoved {
+  background: var(--dangerSoft);
+  border-left: 3px solid var(--danger);
+}
+
+/* Changed lines: the theme's accent tint on both sides. */
+.DiffCellChanged {
+  background: var(--accentSoft);
+}
+
+/* The changed-word marks inside a changed line: a theme-aware highlight. */
+.DiffWordMark {
+  background: var(--warningSoft, rgba(251, 191, 36, 0.35));
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+/* The high-contrast mode strengthens the diff semantics (the tints alone disappear on the
+   high-contrast surfaces; the text weight carries the signal instead). */
+[data-highcontrast="1"] .DiffCellAdded {
+  border-left-width: 4px;
+  font-weight: 650;
+}
+
+[data-highcontrast="1"] .DiffCellRemoved {
+  border-left-width: 4px;
+  font-weight: 650;
+  text-decoration: line-through;
+}
+
+[data-highcontrast="1"] .DiffCellChanged {
+  outline: 1px solid var(--borderStrong);
+  font-weight: 600;
 }
 
 .DiffCaption {

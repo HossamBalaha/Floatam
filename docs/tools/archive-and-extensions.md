@@ -11,7 +11,7 @@
 | --- | --- | --- |
 | ZIP | `Core/ZipEngine.js` | Deflate (LZ77 + fixed/dynamic Huffman) and inflate from scratch, CRC-32, the ZIP container — no external codecs |
 | TAR / GZIP | `Core/ArchiveEngine.js` | USTAR read/write (checksums verified), RFC 1952 GZIP framing with CRC + size verification |
-| AES-256 ZIP | `Core/ArchiveEngine.js` | The WinZip AES extension (AE-2): PBKDF2-HMAC-SHA1 ×1000, AES-256-CTR from counter 1, HMAC-SHA1 truncated to 10 bytes — through WebCrypto |
+| AES-256 ZIP | `Core/ArchiveEngine.js` | The AE-2 encrypted-ZIP extension (the industry AES standard): PBKDF2-HMAC-SHA1 ×1000, AES-256-CTR from counter 1, HMAC-SHA1 truncated to 10 bytes — through WebCrypto |
 | Split archives | `Core/ArchiveEngine.js` | Size-based parts + a JSON manifest carrying the whole-payload SHA-256 |
 
 ## The tools
@@ -24,7 +24,7 @@
 | Extract TAR / GZIP | Handles `.tar`, `.tar.gz`, `.tgz` and single-file `.gz` |
 | **Archive Integrity Verifier** | Verifies every ZIP entry's CRC-32 **in memory** — no disk extraction; TAR/GZIP checksums verified too |
 | **Split Archive Creator** | Splits a file into numbered parts + a manifest; drop all parts **and** the manifest back in to rejoin and SHA-256-verify |
-| **AES-256 Password ZIP** | Creates an encrypted ZIP that opens in 7-Zip, WinZip and this suite itself |
+| **AES-256 Password ZIP** | Creates an encrypted ZIP that opens in every mainstream archive manager and this suite itself |
 | Batch Extension Mapper | Renames extensions through a mapping list (`jpeg:jpg, htm:html, tif:tiff`) |
 | Change Extension to .txt / .md / .html | The classic single-extension renames |
 

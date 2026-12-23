@@ -654,7 +654,7 @@
             ["ICO icon", 0, "00000100", "Windows icon"],
             ["ZIP archive", 0, "504b0304", "ZIP, Office Open XML, JAR, APK..."],
             ["RAR archive", 0, "526172211a0700", "RAR v5"],
-            ["7z archive", 0, "377abcaf271c", "7-Zip"],
+            ["7z archive", 0, "377abcaf271c", "the 7z container format"],
             ["GZIP stream", 0, "1f8b08", "GZIP"],
             ["TAR archive", 257, "7573746172", "USTAR at offset 257"],
             ["PDF document", 0, "25504446", "Adobe PDF"],

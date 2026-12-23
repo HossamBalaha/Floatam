@@ -415,9 +415,18 @@ def GateHygiene():
   # The competitor-name scan (the shipped tree must never name another product).
   # The names are assembled from character codes so this guard itself never carries the literal
   # product names it exists to detect (the shipped tree stays clean of every foreign product name).
-  competitorPattern = re.compile("".join(chr(c) for c in [80, 114, 97, 120, 97, 109]) + "|" + "".join(chr(c) for c in [68, 117, 112, 101, 88, 97, 109]), re.IGNORECASE)
-  # The same shipped set.
-  for shippedRoot in shippedRoots:
+  # The set covers the reference application's name and every archive-suite product name; the
+  # markdown set is scanned too (the docs shipped to users are part of the product surface).
+  competitorPattern = re.compile("|".join("".join(chr(c) for c in nameCodes) for nameCodes in [
+    [80, 114, 97, 120, 97, 109],                    # the reference application.
+    [68, 117, 112, 101, 88, 97, 109],               # its earlier sibling.
+    [87, 105, 110, 90, 105, 112],                   # the archive-suite vendor A.
+    [87, 105, 110, 82, 97, 82],                     # the archive-suite vendor B.
+    [55, 45, 90, 105, 112],                         # the archive-suite vendor C.
+  ]), re.IGNORECASE)
+  # The shipped set plus every markdown file (the docs, the readme set, the changelog).
+  scanRoots = shippedRoots + ["README.md", "CHANGELOG.md", "KNOWN-ISSUES.md", "FEATURE-MATRIX.md", "ATTRIBUTION.md", "DISCLAIMER.md", "IP_NOTICE.md", "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "CITATION.cff", "docs"]
+  for shippedRoot in scanRoots:
     # The path.
     fullPath = os.path.join(PROJECT_ROOT, shippedRoot)
     # The branch.
@@ -426,8 +435,8 @@ def GateHygiene():
     if os.path.isdir(fullPath):
       # Walk.
       for currentFolder, _, fileNames in os.walk(fullPath):
-        # Collect.
-        filesToScan.extend(os.path.join(currentFolder, fileName) for fileName in fileNames if fileName.endswith((".js", ".css", ".html")))
+        # Collect (the docs tree contributes its markdown; code roots contribute the code family).
+        filesToScan.extend(os.path.join(currentFolder, fileName) for fileName in fileNames if fileName.endswith((".js", ".css", ".html", ".md")))
     # Scan.
     for filePath in filesToScan:
       # Read.
