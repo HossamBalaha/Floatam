@@ -1,0 +1,88 @@
+# gh-pages.yml — publish the suite itself to GitHub Pages.
+# The static app IS the site: index.html at the root serves the installable PWA under
+# https://hossambalaha.github.io/Floatam/. The validation gate below proves every wired asset
+# resolves and no root-absolute reference escapes the /Floatam/ subpath before anything deploys.
+
+name: "Publish the site to GitHub Pages"
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "index.html"
+      - "Assets/**"
+      - "Core/**"
+      - "Apps/**"
+      - "sw.js"
+      - "site.webmanifest"
+      - "robots.txt"
+      - "sitemap.xml"
+      - ".github/workflows/gh-pages.yml"
+  release:
+    types: ["published"]
+  workflow_dispatch:
+
+permissions:
+  contents: "read"
+  pages: "write"
+  id-token: "write"
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    steps:
+      - name: "Checkout repository"
+        uses: "actions/checkout@v7"
+      - name: "Run the gate suite first (a broken tree never deploys)"
+        run: |
+          python scripts/verify-suite.py
+      - name: "Validate the Pages bundle (every wired asset resolves, no escaping references)"
+        run: |
+          python - <<'PY'
+          import os, re, sys
+          root = "."
+          index = open("index.html", encoding="utf-8").read()
+          # Every wired script and stylesheet must exist.
+          refs = re.findall(r'(?:src|href)="([^"]+)"', index)
+          missing = [ref for ref in refs if not ref.startswith(("http", "data:", "#")) and not os.path.exists(ref.replace("./", ""))]
+          if missing:
+              sys.exit("missing assets: %s" % missing)
+          # No root-absolute reference may escape the /Floatam/ subpath.
+          escaping = [ref for ref in refs if ref.startswith("/") and not ref.startswith("//")]
+          if escaping:
+              sys.exit("root-absolute references break the /Floatam/ subpath: %s" % escaping)
+          # The service worker and manifest must sit beside the index.
+          for entry in ["sw.js", "site.webmanifest", "robots.txt", "sitemap.xml", ".nojekyll"]:
+              if not os.path.exists(entry):
+                  sys.exit("missing Pages entry: " + entry)
+          print("Pages bundle validated: %d wired assets, no escaping references." % len(refs))
+          PY
+      - name: "Configure GitHub Pages"
+        uses: "actions/configure-pages@v6"
+        with:
+          enablement: true
+      - name: "Upload the static site artifact"
+        uses: "actions/upload-pages-artifact@v5"
+        with:
+          path: "."
+  deploy:
+    needs: "build"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    environment:
+      name: "github-pages"
+      url: "${{ steps.deployment.outputs.page_url || steps.deploymentRetry.outputs.page_url }}"
+    steps:
+      - name: "Deploy to GitHub Pages"
+        id: "deployment"
+        uses: "actions/deploy-pages@v5"
+        continue-on-error: true
+      - name: "Retry the deploy (the Pages action can stall; one retry is the verdict)"
+        if: "steps.deployment.outcome == 'failure'"
+        id: "deploymentRetry"
+        uses: "actions/deploy-pages@v5"

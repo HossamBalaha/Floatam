@@ -1,0 +1,37 @@
+# SECURITY-INSIGHTS.yml — the OSSF security posture file.
+# Every claim below states what the code actually enforces; an aspirational bullet is structured
+# misinformation, so none are aspirational.
+
+header:
+  schema-url: "https://github.com/ossf/security-insights-spec/blob/main/schema/v1.0.0/schema.json"
+  schema-version: "1.0.0"
+  expiration-date: "2027-12-31"
+
+project:
+  name: "Floatam"
+  homepage: "https://hossambalaha.github.io/Floatam/"
+  admin-repo: "https://github.com/HossamBalaha/Floatam"
+  description: "The floating app suite - 78 everyday file, text and media tools as floating, draggable windows. Static web app plus an optional Electron desktop shell."
+  maintainers:
+    - name: "Hossam Magdy Balaha"
+      email: "hmbala01@louisville.edu"
+
+repositories:
+  - id: "default"
+    url: "https://github.com/HossamBalaha/Floatam"
+    security:
+      security-policy: "SECURITY.md"
+      vulnerability-reporting:
+        accepts: true
+        email: "hmbala01@louisville.edu"
+      dependency-manifests:
+        - "package.json"
+      security-features:
+        - "The web app enforces a Content-Security-Policy meta tag (default-src self; script-src self; connect-src self) - no third-party origin loads anything."
+        - "The desktop shell runs with contextIsolation on and nodeIntegration off; the preload exposes exactly eight whitelisted IPC channels (path resolution, editor/terminal/custom-command launches with shell:false, window controls, timestamps, default-apps settings, state pushes)."
+        - "In-page navigation is restricted to the local bundle; window-open hands only http/https/mailto to the OS browser."
+        - "All cryptography (SHA-256, AES-256-CTR, PBKDF2, HMAC) runs through the platform WebCrypto - no bundled crypto code except the pure-JS MD5 display digest."
+      issue-tracker:
+        url: "https://github.com/HossamBalaha/Floatam/issues"
+      vulnerability-alerts:
+        dependency-review: "dependabot"

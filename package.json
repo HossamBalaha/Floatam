@@ -1,0 +1,158 @@
+{
+  "name": "floatam",
+  "productName": "Floatam",
+  "version": "0.2.0",
+  "description": "The floating app suite — 122 everyday file, text and media tools as floating, draggable windows. Portable from a folder, installable as a PWA, zero runtime dependencies.",
+  "main": "electron-main.js",
+  "author": "Hossam Magdy Balaha <hmbala01@louisville.edu>",
+  "homepage": "https://hossambalaha.github.io/Floatam/",
+  "license": "CC-BY-NC-4.0",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "start:floating": "electron . --floating",
+    "gen:icons": "python scripts/gen-favicons.py",
+    "build": "node scripts/build-suite.mjs",
+    "dereference": "node scripts/dereference-standalone.js",
+    "check": "python scripts/verify-suite.py",
+    "check:changelog": "python scripts/verify-suite.py --changelog-only",
+    "check:version": "python scripts/sync-version.py --check",
+    "desktop:build": "npm run gen:icons && npm run build && node scripts/clean-dist-desktop.mjs && node scripts/dereference-standalone.js",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "desktop:build:bun": "python scripts/gen-favicons.py && bun run build && node scripts/clean-dist-desktop.mjs && bun scripts/dereference-standalone.js"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.hossambalaha.floatam.desktop",
+    "productName": "Floatam",
+    "asar": true,
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "electron-main.js",
+      "preload.js"
+    ],
+    "extraResources": [
+      {
+        "from": "index.html",
+        "to": "index.html"
+      },
+      {
+        "from": "site.webmanifest",
+        "to": "site.webmanifest"
+      },
+      {
+        "from": "sw.js",
+        "to": "sw.js"
+      },
+      {
+        "from": "Assets",
+        "to": "Assets"
+      },
+      {
+        "from": "Core",
+        "to": "Core"
+      },
+      {
+        "from": "Apps",
+        "to": "Apps"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "Assets/icon.ico"
+    },
+    "portable": {
+      "artifactName": "${productName}-${version}-win-${arch}-Portable.${ext}"
+    },
+    "nsis": {
+      "artifactName": "${productName}-${version}-win-${arch}-Setup.${ext}",
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "allowElevation": true,
+      "deleteAppDataOnUninstall": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Floatam",
+      "runAfterFinish": true,
+      "include": "build/installer.nsh"
+    },
+    "linux": {
+      "target": [
+        {
+          "target": "AppImage",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "deb",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "Assets/android-chrome-512x512.png",
+      "category": "Utility"
+    },
+    "appImage": {
+      "artifactName": "${productName}-${version}-linux-${arch}-Portable.${ext}"
+    },
+    "deb": {
+      "artifactName": "${productName}-${version}-linux-${arch}-Setup.${ext}",
+      "afterInstall": "build/postinst-deb.sh"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "zip",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        },
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "icon": "Assets/android-chrome-512x512.png",
+      "category": "public.app-category.utilities",
+      "identity": "-",
+      "artifactName": "${productName}-${version}-mac-${arch}-Portable.${ext}"
+    },
+    "dmg": {
+      "artifactName": "${productName}-${version}-mac-${arch}-Setup.${ext}"
+    },
+    "npmRebuild": false,
+    "publish": {
+      "provider": "github",
+      "owner": "HossamBalaha",
+      "repo": "Floatam"
+    }
+  }
+}

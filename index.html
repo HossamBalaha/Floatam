@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="ModernLight" data-typography="Modern" data-textscale="100" data-highcontrast="0" data-reducemotion="0" data-dyslexia="0" data-colorblind="0" data-underlinelinks="0" data-largetargets="0" data-enhancedfocus="0" data-tooltips="0">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Floatam — the floating app suite</title>
+  <meta name="description" content="122 everyday file, text and media tools as floating, draggable apps. Portable from a folder, installable as a PWA, zero dependencies — the classic Windows right-click suite, rebuilt.">
+  <meta name="author" content="Hossam Magdy Balaha">
+  <meta name="keywords" content="floatam, floating apps, portable tools, file utilities, text tools, zip, tar, gzip, aes-256, zipcrypto, base64, hash, exif, hex editor, jwt, image converter, color palette, markdown editor, regex tester, json yaml toml converter, cron parser, uuid generator, subnet calculator, merkle tree, diff viewer, image watermarker, color picker, font inspector, pwa, hossam balaha">
+  <meta name="robots" content="index,follow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="Permissions-Policy" content="camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#eef1f6">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b1220">
+  <!-- The content security policy: everything the suite needs is local — scripts, styles, images and media are same-origin only. The measurement exception is equally narrow: the Google Tag Manager host (plus its analytics endpoints) is allowed ONLY so the consent-gated measurement loader (Assets/analytics.js) can fetch the container on the public site; it stays blocked everywhere else by the loader's own origin guard. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.googletagmanager.com; style-src 'self'; img-src 'self' data: blob: https://www.googletagmanager.com https://www.google-analytics.com https://analytics.google.com; media-src 'self' blob:; connect-src 'self' https://www.googletagmanager.com https://www.google-analytics.com https://analytics.google.com https://region1.google-analytics.com https://region2.google-analytics.com; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'">
+  <link rel="canonical" href="https://hossambalaha.github.io/Floatam/">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="icon" href="Assets/favicon.ico" sizes="any">
+  <link rel="icon" href="Assets/favicon-16x16.png" type="image/png" sizes="16x16">
+  <link rel="icon" href="Assets/favicon-32x32.png" type="image/png" sizes="32x32">
+  <link rel="icon" href="Assets/favicon-96x96.png" type="image/png" sizes="96x96">
+  <link rel="mask-icon" href="Assets/logo.svg" color="#0d9488">
+  <link rel="apple-touch-icon" href="Assets/apple-touch-icon.png" sizes="180x180">
+  <meta name="application-name" content="Floatam">
+  <meta name="msapplication-TileColor" content="#0f766e">
+  <meta name="msapplication-config" content="browserconfig.xml">
+  <meta name="msapplication-TileImage" content="Assets/mstile-150x150.png">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Floatam">
+  <meta property="og:title" content="Floatam — the floating app suite">
+  <meta property="og:description" content="122 everyday file, text and media tools as floating, draggable apps. Portable from a folder, installable as a PWA, zero dependencies.">
+  <meta property="og:url" content="https://hossambalaha.github.io/Floatam/">
+  <meta property="og:image" content="https://hossambalaha.github.io/Floatam/Assets/og-image.png">
+  <meta property="og:locale" content="en_US">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Floatam — the floating app suite">
+  <meta name="twitter:description" content="122 everyday file, text and media tools as floating, draggable apps. Portable, installable, zero dependencies.">
+  <meta name="twitter:image" content="Assets/og-image.png">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Floatam",
+    "alternateName": "Floatam Suite",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Any (web browser)",
+    "browserRequirements": "Requires a modern browser. In-place file editing needs the File System Access API (Chromium/Edge).",
+    "softwareVersion": "0.2.0",
+    "description": "122 everyday file, text and media tools as floating, draggable apps. Portable from a folder, installable as a PWA, zero dependencies.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "license": "https://creativecommons.org/licenses/by-nc/4.0/",
+    "author": {
+      "@type": "Person",
+      "name": "Hossam Magdy Balaha",
+      "url": "https://hossambalaha.github.io/",
+      "sameAs": ["https://github.com/HossamBalaha"]
+    }
+  }
+  </script>
+  <link rel="stylesheet" href="Assets/Floatam.css">
+  <script src="Assets/analytics.js"></script>
+  <script src="Core/Boot.js"></script>
+</head>
+<body>
+  <!-- The desktop layer: windows, the dock and the drop router live here. -->
+  <main id="DesktopLayer" aria-label="Floatam desktop"></main>
+  <noscript>
+    <div class="NoScriptMessage">
+      Floatam needs JavaScript: every tool runs locally in your browser. Enable JavaScript and reload.
+    </div>
+  </noscript>
+  <!-- The core modules (classic scripts so the suite runs from file:// with no server). -->
+  <script src="Core/Utils.js"></script>
+  <script src="Core/IconLibrary.js"></script>
+  <script src="Core/StorageManager.js"></script>
+  <script src="Core/ThemeEngine.js"></script>
+  <script src="Core/AccessibilitySuite.js"></script>
+  <script src="Core/ToastSystem.js"></script>
+  <script src="Core/ProgressState.js"></script>
+  <script src="Core/FileBridge.js"></script>
+  <script src="Core/CompanionBridge.js"></script>
+  <script src="Core/ZipEngine.js"></script>
+  <script src="Core/ArchiveEngine.js"></script>
+  <script src="Core/StreamExtractor.js"></script>
+  <script src="Core/TerminalEmulator.js"></script>
+  <script src="Core/MenuSystem.js"></script>
+  <script src="Core/WindowManager.js"></script>
+  <script src="Core/DesktopArea.js"></script>
+  <script src="Core/Dock.js"></script>
+  <script src="Core/CommandPalette.js"></script>
+  <script src="Core/SettingsDialog.js"></script>
+  <script src="Core/StatusFooter.js"></script>
+  <script src="Core/ShellBar.js"></script>
+  <script src="Core/AppKit.js"></script>
+  <script src="Core/AuditLog.js"></script>
+  <script src="Core/ConsolePanel.js"></script>
+  <!-- The registry (which exposes RegisterApp and boots the shell on DOMContentLoaded) loads before the apps. -->
+  <script src="Core/AppRegistry.js"></script>
+  <!-- The fifteen tool apps (122 tools total). -->
+  <script src="Apps/FileOpsApp.js"></script>
+  <script src="Apps/ArchiveApp.js"></script>
+  <script src="Apps/TextFormatApp.js"></script>
+  <script src="Apps/TextEncodeApp.js"></script>
+  <script src="Apps/OpenWithApp.js"></script>
+  <script src="Apps/FileInfoApp.js"></script>
+  <script src="Apps/ImageMediaApp.js"></script>
+  <script src="Apps/DevToolsApp.js"></script>
+  <script src="Apps/DevKitApp.js"></script>
+  <script src="Apps/DataGuardApp.js"></script>
+  <script src="Apps/ContentStudioApp.js"></script>
+  <script src="Apps/SystemLabApp.js"></script>
+  <script src="Apps/MarkdownApp.js"></script>
+  <script src="Apps/DiffApp.js"></script>
+  <script src="Apps/ColorApp.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+# docs/requirements.txt — the Sphinx build pins for the ReadTheDocs build.
+# The versions mirror the reference application's proven pins (Sphinx 9 + Furo + MyST 5).
+sphinx==9.1.1
+furo==2025.12.19
+myst-parser==5.2.0
+sphinxcontrib-mermaid==2.1.1

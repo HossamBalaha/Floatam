@@ -1,0 +1,150 @@
+# release-desktop.yml — build the desktop apps (portable AND installers, every OS).
+# HOW THIS STARTS - exactly two ways, and never a race:
+#   1. the release pipeline (the tag -> checked-draft workflow) dispatches this workflow on the
+#      tag ref as its draft job's LAST step,
+#   2. a human dispatches it from the Actions tab.
+# It deliberately has NO push-tags trigger: both workflows firing on the tag push together is the
+# race this choreography exists to prevent.
+# Every job is timeout-capped; attaching never auto-publishes; the publish job runs only after
+# every platform attached; every binary ships a SHA-256 checksum sidecar.
+
+name: "Build Desktop Apps (Portable & Installers)"
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: "write"
+
+jobs:
+  build-desktop:
+    name: "Build (${{ matrix.platform }})"
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: "windows-latest", platform: "win", portablePattern: "dist-desktop/*-win-x64-Portable.exe", setupPattern: "dist-desktop/*-win-x64-Setup.exe" }
+          - { os: "ubuntu-latest", platform: "linux", portablePattern: "dist-desktop/*-linux-x64-Portable.AppImage", setupPattern: "dist-desktop/*-linux-x64-Setup.deb" }
+          - { os: "macos-latest", platform: "mac", portablePattern: "dist-desktop/*-mac-arm64-Portable.zip dist-desktop/*-mac-x64-Portable.zip", setupPattern: "dist-desktop/*-mac-arm64-Setup.dmg dist-desktop/*-mac-x64-Setup.dmg" }
+    runs-on: "${{ matrix.os }}"
+    timeout-minutes: 60
+    steps:
+      - name: "Checkout repository"
+        uses: "actions/checkout@v7"
+      - name: "Setup Node"
+        uses: "actions/setup-node@v5"
+        with:
+          node-version: "24"
+      - name: "Get the version and product name from package.json"
+        id: "pkg"
+        run: |
+          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+          echo "product=$(node -p "require('./package.json').build.productName")" >> "$GITHUB_OUTPUT"
+      - name: "Install the toolchain (Electron + electron-builder, the two devDependencies)"
+        run: "npm install --no-fund --no-audit"
+      - name: "Validate the suite tree (the gate suite)"
+        run: "node scripts/build-suite.mjs && node scripts/dereference-standalone.js"
+      - name: "Package the desktop app"
+        shell: "bash"
+        run: |
+          if [ "${{ matrix.platform }}" = "mac" ]; then ulimit -n 65536; fi
+          npx electron-builder --${{ matrix.platform }} --publish never
+      - name: "Generate the SHA-256 checksums"
+        shell: "bash"
+        run: |
+          cd dist-desktop
+          rm -f "checksums-${{ matrix.platform }}.txt"
+          for artifact in *.exe *.AppImage *.deb *.zip *.dmg; do
+            [ -f "$artifact" ] || continue
+            if command -v sha256sum > /dev/null; then
+              printf '%s  %s\n' "$(sha256sum "$artifact" | cut -d" " -f1)" "$artifact" >> "checksums-${{ matrix.platform }}.txt"
+            else
+              printf '%s  %s\n' "$(certutil -hashfile "$artifact" SHA256 | sed -n 2p)" "$artifact" >> "checksums-${{ matrix.platform }}.txt"
+            fi
+          done
+          cat "checksums-${{ matrix.platform }}.txt"
+      - name: "Write the release body (the four questions)"
+        if: "startsWith(github.ref, 'refs/tags/')"
+        run: |
+          mkdir -p dist-desktop
+          cat > dist-desktop/release-body.md <<'BODY'
+          ## ${{ steps.pkg.outputs.product }} ${{ steps.pkg.outputs.version }} - desktop builds
+
+          ### What the binaries are
+          A **Portable** flavor (a single .exe / .AppImage / .zip you run from anywhere, nothing installed) and a **Setup** flavor (an assisted installer: choose your directory, desktop + Start-menu shortcuts, and your settings survive every upgrade - `deleteAppDataOnUninstall` is off).
+
+          ### Why you may see an "unknown source" warning
+          The binaries are not code-signed (signing costs a per-platform certificate this free project does not carry). Windows SmartScreen and macOS Gatekeeper will both warn on first launch. The warning is expected, not an indicator of tampering.
+
+          ### The icon you see while it downloads
+          A browser paints its own generic placeholder **while** the download is still in flight - that is browser behavior, not a packaging defect. The moment the file lands, it carries the real embedded Floatam icon. The checksum, never the icon, is the proof of integrity.
+
+          ### Verify your download (recommended)
+          - Windows: `certutil -hashfile Floatam-${{ steps.pkg.outputs.version }}-win-x64-Portable.exe SHA256`
+          - Linux: `sha256sum Floatam-${{ steps.pkg.outputs.version }}-linux-x64-Portable.AppImage`
+          - macOS: `shasum -a 256 Floatam-${{ steps.pkg.outputs.version }}-mac-arm64-Portable.zip`
+          Compare against `checksums-<platform>.txt` in this release's assets.
+
+          ### Upgrades - what happens to older versions
+          The Setup flavor replaces an older installation **in place** (the installer says so before it proceeds). Your settings - theme, dock position, remembered folders - live in your user profile and are never touched by an upgrade or an uninstall.
+
+          ### Opening the app past the prompt
+          Windows: "More info" > "Run anyway". macOS: right-click the app > "Open" (once), or System Settings > Privacy & Security > "Open Anyway".
+          BODY
+      - name: "Upload the Portable build artifact"
+        uses: "actions/upload-artifact@v7"
+        with:
+          name: "${{ steps.pkg.outputs.product }}-${{ steps.pkg.outputs.version }}-${{ matrix.platform }}-Portable"
+          path: |
+            ${{ matrix.portablePattern }}
+            dist-desktop/checksums-${{ matrix.platform }}.txt
+          if-no-files-found: "error"
+      - name: "Upload the Setup build artifact"
+        if: "startsWith(github.ref, 'refs/tags/')"
+        uses: "actions/upload-artifact@v7"
+        with:
+          name: "${{ steps.pkg.outputs.product }}-${{ steps.pkg.outputs.version }}-${{ matrix.platform }}-Setup"
+          path: |
+            ${{ matrix.setupPattern }}
+            dist-desktop/checksums-${{ matrix.platform }}.txt
+            dist-desktop/release-body.md
+          if-no-files-found: "error"
+      - name: "Wait for the tag's release to exist (never auto-publish)"
+        if: "startsWith(github.ref, 'refs/tags/')"
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          for pollIndex in $(seq 1 10); do
+            if gh release view "${{ github.ref_name }}" > /dev/null 2>&1; then
+              echo "the draft release exists - attaching"
+              exit 0
+            fi
+            sleep 30
+          done
+          echo "::error::No release exists for ${{ github.ref_name }} after ~5 minutes. Attaching must never auto-create a published release - run the release pipeline first."
+          exit 1
+      - name: "Attach binaries + checksums to the GitHub release"
+        if: "startsWith(github.ref, 'refs/tags/')"
+        uses: "softprops/action-gh-release@v3"
+        with:
+          tag_name: "${{ github.ref_name }}"
+          body_path: "dist-desktop/release-body.md"
+          files: |
+            ${{ matrix.portablePattern }}
+            ${{ matrix.setupPattern }}
+            dist-desktop/checksums-${{ matrix.platform }}.txt
+
+  publish-release:
+    name: "Publish the release"
+    needs: "build-desktop"
+    runs-on: "ubuntu-latest"
+    if: "startsWith(github.ref, 'refs/tags/')"
+    timeout-minutes: 10
+    steps:
+      - name: "Flip the draft to published (the ONLY publish in the pipeline)"
+        env:
+          GH_TOKEN: "${{ github.token }}"
+        run: |
+          RELEASE_ID=$(gh api "repos/${{ github.repository }}/releases/tags/${{ github.ref_name }}" --jq '.id')
+          gh api -X PATCH "repos/${{ github.repository }}/releases/$RELEASE_ID" -f draft=false
+          echo "release ${{ github.ref_name }} published"

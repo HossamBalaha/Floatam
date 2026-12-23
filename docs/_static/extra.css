@@ -1,0 +1,36 @@
+/* extra.css — the Floatam palette mapped onto the Furo theme variables.
+   Light: teal links on white surfaces. Dark: the deep-teal family on near-black. */
+
+body {
+  --color-brand-primary: #0d9488;
+  --color-brand-content: #0f766e;
+}
+
+body[data-theme="dark"] {
+  --color-brand-primary: #2dd4bf;
+  --color-brand-content: #5eead4;
+}
+
+@media (prefers-color-scheme: dark) {
+  body:not([data-theme="light"]) {
+    --color-brand-primary: #2dd4bf;
+    --color-brand-content: #5eead4;
+  }
+}
+
+/* The tables wrap instead of h-scrolling (the zero-h-scroll rule reaches the docs). */
+table {
+  table-layout: fixed;
+  width: 100%;
+}
+
+td, th {
+  overflow-wrap: anywhere;
+}
+
+/* The inline code chips take the product tint. */
+code.literal {
+  background: rgba(13, 148, 136, 0.08);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}

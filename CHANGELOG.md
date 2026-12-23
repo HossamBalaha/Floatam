@@ -1,115 +1,413 @@
 # Changelog
 
-![Version](https://img.shields.io/badge/Latest%20Version-v2.0-0078D6)
-![Updated](https://img.shields.io/badge/Updated-2026--10-orange)
-![Status](https://img.shields.io/badge/Status-Stable-blue)
+![Version](https://img.shields.io/badge/Latest%20Version-0.2.0-0d9488)
+![Updated](https://img.shields.io/badge/Updated-2026--12--23-orange)
 
-All notable changes to **HMB WinMenu Suite** are documented in this file.
+All notable changes to **Floatam** are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project versions with
+[Semantic Versioning](https://semver.org/). The history starts at **0.1.0** (the initial release,
+its log unchanged below); everything shipped since lands under the single dated **0.2.0** heading
+below — one release, one date, no intermediate versions.
 
-The format is loosely based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to
-[Semantic Versioning](https://semver.org/spec/v2.0.0.html) for its registry-key releases.
+## [0.2.0] - 2026-12-23
 
----
+### Fixed
+- The transparent splash can never be stranded: a maximize request still falls back to the framed window (the Electron compositing limit), but the switch is now a temporary excursion — unmaximizing returns the shell to the transparent splash, and only an explicit mode choice (tray, settings dialog, `--standard`) stays framed across launches.
+- The screen color picker hardened: a re-entrancy guard stops stacked picks, an empty capture now reports the actionable cause (the Wayland limit) instead of a silent "cancelled", the macOS Screen Recording permission is checked before the shell hides, every display pairs with its own frozen frame (the primary's pixels are never stretched over a secondary), the overlays pin at the screen-saver z-level, the overlay under the cursor takes the keyboard focus, the magnifier loupe flips at the screen edges, and the reported coordinates are real screen positions.
+- The dock no longer covers window content: a visible dock hugging the bottom band of the desktop now publishes a reserved band that the window placements, the drag clamps, the cascades and the maximized geometry all respect — the bottom row of tool cards and the Copy/Save actions stopped sliding under the dock.
+- Every native control follows the design system: checkboxes, radios, selects, range sliders, color swatches and date fields render through the themed tokens in every one of the 13 themes (the OS chrome ignored the theme and differed per platform; the calendar glyph was invisible on the dark themes).
+- The companion file-picker modal follows the active theme (it was permanently white with near-black text — it read broken custom properties).
+- The Color Studio popover clamps vertically inside its window and closes on content scroll (it used to detach from its swatch and clip out of the window).
+- The Privacy "Secure workspace" row uses the settings pill like every other row (it was a raw OS checkbox).
+- The Environment Lab import row uses the hidden file-input pattern with a styled button (it was a visible OS file control).
+- The desktop build chain sweeps `dist-desktop/` before packaging (a held-open installer used to kill NSIS after the slow build).
+- The screen color picker now actually picks: the overlay script embedded an unquoted main-process expression, so the overlay page threw a ReferenceError before any listener armed — the injection rejected, the pick resolved as a silent cancellation and the shell reappeared about a second after the click. The frame URL is baked in as a string literal; a compile pre-check, a failure sentinel (a broken injection is an explicit error, never a "cancelled") and a permanent build gate cover the defect class.
+- The text areas in the diff sides, the Markdown source and seven developer-tool editors follow the suite's input design: the `.FindArea` class existed in the apps but never in the stylesheet, so every one of them rendered as a raw OS text area.
+- The diff sides gained visible captions (Original / Revised — plus the loaded file's name) and a responsive editor height (the old fixed 200px wasted every tall window); the option checkboxes wear the shared inline-option styling.
+- The duplicate-image finder upgraded from the 8x8 average hash to a DCT-based perceptual hash (32x32 luma, 2D DCT, 64 zigzag-ordered low-frequency coefficients thresholded against their median): rescales, re-encodes, moderate crops, brightness shifts and flips now pair.
+- The screen picker's frozen frame is the real screen again at native resolution: the capture request passed thumbnailWidth/thumbnailHeight, which Electron ignores as unknown keys, so every frame came back at the default ~150x150 thumbnail and the overlay stretched it across the screen (the pixelated freeze-frame and the blocky loupe). Both capture sites now request thumbnailSize at the largest panel's physical resolution, and the injected script embeds the (now multi-megabyte) capture exactly once.
+- The notes vault's note body, the HTML/CSS studios' source editors and the developer tools' scratch editors follow the suite's input design: the .CodeArea class was referenced by five sites and never defined in the stylesheet (the same orphaned-class defect as the diff text areas); a new build gate now walks every class reference and fails the build on an undefined one, so the whole defect class is closed.
+- The fixed 340px/420px input widths in the content studio became fluid (a maximum, not a size): wide windows no longer show a dead column beside the note editor and narrow windows no longer clip it.
+- The tool tables gained a real design: themed sticky header rows (long result tables keep their column labels while scrolling), quiet zebra striping, and the diff results and the font-report tables now sit inside the shared themed scroll container instead of ad-hoc gray inline borders.
+- New setting - Splash transparency (Settings - Appearance): a live slider for the desktop floating shell's glass tint (20-95%); the level applies pre-paint at boot, previews live, resets and cancels correctly, and persists with the appearance family.
+- The Interface theme picker is a named list: thirteen rows with the theme's name, a preview strip and a Light/Dark badge (plus a check on the active theme) instead of the unlabeled swatch tiles whose names only appeared on hover.
 
-## [v2.0] — 2026-10
 
-This maintenance release focuses on **reliability and correctness**. Several tools in previous builds silently failed
-because of malformed PowerShell inside the `.reg` file; those have all been rewritten and verified. A summary of the
-changes is below so you know exactly what changed before re-installing.
+The floating-app-suite release: the desktop shell boots into the transparent always-on-top
+splash (its name's promise) with the standard framed window as the live-switchable fallback —
+right-click works everywhere, the dock grows snap presets, auto-hide, custom orbs and saved
+profiles, and the tool inventory grows from 41 to **122** — secure shredding, TAR/GZIP, AES-256
+password archives, a text workbench, a hex view, JWT and EXIF inspection, an image studio, the
+developer toolbox, a markdown studio, a diff viewer, a color studio and four new labs
+(Developer Toolbox II, the File Integrity & Space Lab, the Content & Data Studio and the
+System & Accessibility Lab). The archive engine streams multi-gigabyte ZIPs and TARs entry-by-entry and
+reads legacy AES-128/192 and ZipCrypto archives (with the honest security warning); the hex
+view virtualizes to 512 MiB; the console gains a real interactive TTY; and the packaging chain
+ships a portable AND an installer flavor on every OS with checksums. The ZIP engine grows
+ZIP64 support and three exotic decoders — LZMA, Bzip2 and Zstandard — written from scratch,
+fixture-tested in the repo.
 
-### Bug Fixes
+### Added
 
-- **Quick Rename (Replace Space)** — Fixed a PowerShell syntax error caused by `\(i` / `\)` being used instead of `$i`.
-  The command now correctly reads the selected item, detects spaces in its name, and renames it in place using
-  underscores. The cmdlet also uses `-LiteralPath` so paths containing brackets (`[`, `]`) or other wildcard characters
-  no longer break the rename operation.
-- **Show File Properties in Notepad** — Fixed a similar `$p` / `$t` variable escaping bug that prevented the temporary
-  file from being created. The metadata dump now opens reliably in Notepad every time.
-- **Create New Empty File** — When invoked on a folder, the empty `NewFile.txt` is now created *inside* the selected
-  folder instead of in its parent directory. When invoked on a file, it is created in the same directory as before.
-- **Extract All Archives** — The extractor now creates a subfolder named after the archive (e.g. `archive.zip` extracts
-  into `archive\`) instead of dumping the contents directly into the parent directory, matching the behavior described
-  in the README.
-- **Compress to .zip** — The output file is now named `<basename>.zip` (e.g. `report.zip`) instead of `<full-name>.zip`
-  (e.g. `report.txt.zip`) for cleaner results.
-- **Get Video Duration** — Corrected `New-Object -COMObject` to the proper `-ComObject` casing. (PowerShell is
-  case-insensitive, so the previous form happened to work, but the canonical form is now used for clarity.)
-- **Convert Image to PNG / JPG** — Output filenames are now `<basename>.png` / `<basename>.jpg` instead of the doubled
-  `<full-name>.png` / `<full-name>.jpg` pattern previously produced.
-- **Resize Image (Quick)** — Output is now named `<basename>_800.jpg` so it no longer collides with the source file
-  and clearly communicates the resize target.
-- **Add Timestamp** — Switched from `Out-File` (which writes UTF-16 LE by default and overwrote the file) to
-  `Add-Content` (which appends a plain-text line in the system's default encoding). The menu label was also renamed
-  from "Add Timestamp Header" to "Add Timestamp" to match what the command actually does.
+- **Four new tool windows — 32 new tools, 122 total across 15 apps.** The **Developer Toolbox
+  II** (10 tools: types from JSON, name-based UUID v3/v5, the .gitignore generator, the SQL
+  formatter/validator, the HTTP header security analyzer, the cron visual calendar, the
+  localhost certificate helper, the regex pattern library, the environment session manager,
+  the changelog draft generator); the **File Integrity & Space Lab** (5 tools: the SHA-256
+  baseline/audit monitor, the batch chmod modifier, the perceptual duplicate-image finder, the
+  disk-usage treemap, the verified split-archive reassembly); the **Content & Data Studio**
+  (10 tools: the AES-256-GCM notes vault, the PDF metadata/text extractor, the batch image
+  optimizer, markdown-to-PDF through the browser's print engine, the CSS minifier with the
+  autoprefix table, the Base64 image embedder, the markdown table formatter, the lorem & mock
+  data generator, the password entropy analyzer, the in-house QR encoder); and the **System &
+  Accessibility Lab** (7 tools: the clipboard history ring, the session-state export/import,
+  the custom theme builder, the screenshot annotator, the WCAG contrast + color-vision
+  simulator, the local error dashboard, the localhost tunneling helper).
+- **The real screen color picker** — the desktop shell hides itself, freezes every display
+  through `desktopCapturer` and serves a magnifier loupe with a live HEX readout: click picks
+  the pixel, Escape cancels, the shell restores. The Color Studio's Pick-from-Screen button
+  runs this bridge ahead of the web EyeDropper path.
+- **The token-guarded WebSocket companion** — `scripts/companion-server.py` upgrades to RFC
+  6455 WebSocket sessions on `/ws` (the loopback handshake, masked-frame reads, the same
+  workspace confinement): Ping/List/Read/**Write** messages with pushed verdicts, so in-place
+  edits on Firefox and Safari get real-time feedback instead of polling.
+- **YAML anchors, aliases and merge keys** — the hand-written parser in the data converter
+  now resolves `&anchors`, `*aliases` and `<<: *merge` keys within a document, with
+  line-numbered errors for unknown aliases (flow style, block scalars, tags and
+  multi-document still refuse honestly).
+- **The raw media FourCC parser** — the Media Codec Inspector walks the container itself now:
+  the MP4/MOV atom tree (ftyp brand, stsd sample entries) and the Matroska EBML elements
+  (the TrackEntry CodecID) — the raw codec FourCCs independent of what the browser decodes.
+- **The community code-signing script** (`scripts/apply-codesign.py`) — the documented
+  automated path for sponsors with a valid certificate: the exact signtool/codesign
+  invocations, the RFC 3161 timestamp, the per-artifact verdict table and the dry-run mode.
+- **The design-system number field and color popover** — every native `<input type="number">`
+  is gone (a themed stepper with keyboard parity replaces the OS spinner chrome), and the
+  native color input is replaced by the suite's own HSV popover (saturation/value square,
+  hue strip, full keyboard control, the app's own design language).
+- **Six new desktop bridge channels** — `PickScreenColor`, `FetchHeaders` (the header
+  analyzer's one guarded request), `ReadEnvironment`, `SetPermissions` (the batch chmod),
+  `ReadClipboard`/`WriteClipboard`/`ReadClipboardHistory` (the memory-only ring) and
+  `CaptureScreen` (the annotator's freeze) — all behind the same origin-scoped, whitelisted
+  IPC posture.
+- **The developer toolbox (6 tools)** — the Advanced Regex Tester (live highlighting, capture
+  groups, the plain-English pattern explainer), the JSON / YAML / TOML converter (hand-written
+  subset parsers and emitters with honest line-numbered refusals), the cron expression parser
+  (5-field plus @macros, human-readable description, the next 8 run times), the UUID / GUID
+  generator (v1 with no MAC leak, v4, v7 per RFC 9562, bulk to 10,000, a validator), the
+  network subnet calculator (IPv4 math, classes, RFC 1918 scopes, N-subnet splits) and the
+  Merkle tree generator (SHA-256/1/512 leaves, JSON report, verify mode).
+- **Markdown Studio, Side-by-Side Diff and Color Studio** — a split-pane markdown editor with
+  the in-house renderer (scheme-guarded links, HTML export, draft persistence), an LCS-based
+  side-by-side diff viewer with word-level marks, and a color picker/converter (HEX / RGB /
+  HSL / CMYK, harmony palettes, WCAG contrast, the EyeDropper where the browser has it).
+- **Streaming archive extraction** — ZIPs and TARs over 256 MiB extract entry-by-entry through
+  `File.slice()` and File System Access writable streams on Chromium-family browsers: only one
+  entry lives in RAM at a time, so multi-gigabyte archives stop depending on total RAM.
+- **Legacy archive reading** — AES-128 and AES-192 (the WinZip strength field), and legacy
+  ZipCrypto archives decrypt read-only with the header check, the CRC-32 verification and an
+  explicit cryptographically-broken warning in the report (the suite still refuses to create
+  ZipCrypto).
+- **The interactive TTY console** — a second console tab (desktop build) hosting vim, top and
+  friends inside a real pseudo-terminal: node-pty when installed (full PTY with live resize),
+  the `script -qfc` fallback on Linux/macOS, and the honest Windows refusal naming the install
+  step. The renderer carries an in-house VT100/ANSI emulator (alt-screen, scroll regions, the
+  16-color palette, BCE) with zero dependencies.
+- **Creation-time modification** — the Batch Metadata Modifier sets the creation timestamp
+  through the OS-specific path (the .NET setter on Windows, `setfile` on macOS, the honest
+  Linux refusal), next to the existing modified/accessed times.
+- **The virtualized hex editor** — the 256 KiB cap is gone: the view renders only the visible
+  rows up to a 512 MiB ceiling, with click-to-edit bytes, an in-place save through the file
+  handle, goto-offset, a yielding ASCII search and a byte-density mini-map.
+- **The non-Chromium file bridge** — `scripts/companion-server.py` (one Python file, standard
+  library only) serves a token-guarded loopback API for one workspace folder; the browser
+  build connects through Settings → Privacy and Firefox/Safari saves write into the folder
+  for real.
+- **The font metadata inspector** — TTF / OTF / WOFF name tables (family, version, license),
+  head/hhea/maxp metrics, the OS/2 embedding bits and the cmap coverage blocks, rendered as
+  real tables.
+- **The batch image watermarker** — text or image stamps across the whole tray with nine
+  anchors, opacity, scale, margin and format controls; JPEG flattens transparency first.
+- **Window tiling layouts and Focus Mode** — three-column, 2x2 grid and golden-ratio tiling
+  for every open window (plus third and golden snap zones), and a Focus Mode that dims
+  everything but the focused window.
+- **Dock profiles** — save, load, export, import and delete named dock configurations (the
+  orb order, hidden orbs, custom orbs) as shareable JSON.
+- **Search inside open windows** — the Ctrl+K palette accepts `in: <text>` to find which open
+  window holds the text (occurrence counts, snippet, jump-and-scroll on pick).
+- **LAN file sharing (desktop)** — serve one folder to every device on the local network
+  through a token-guarded HTTP server (auto-incremented port, traversal-proof paths, 2 GB
+  upload cap); everything stays on the LAN.
+- **Sandboxed execution mode (desktop)** — one chosen folder for every file bridge, no network
+  requests (the update check and the LAN share refuse while sandboxed), honest refusals
+  everywhere.
+- **Secure workspace mode** — the toggle wipes all local session data at exit: the desktop
+  shell clears its session storage, caches and the persisted console history on quit; the web
+  build wipes its localStorage and IndexedDB on page-hide.
+- **The OLED Pure Black theme (the 13th)** — pure `#000000` surfaces for OLED power saving,
+  registered in the theme picker and the boot validator.
+- **Command history persistence** — the integrated console's history survives shell restarts
+  (the user-data file on desktop, the browser store on web), with Up/Down navigation.
+- **PWA update toast and background sync** — a persistent "Reload to update" banner applies
+  the new service worker only on the user's click; the background-sync tag nudges the page to
+  replay queued file operations when connectivity returns.
+- **Screen-reader live regions and dock keyboard navigation** — the tool output panels gained
+  `aria-live` announcements, and every dock fan navigates with Tab AND the arrow keys (Home /
+  End included).
+- **The measurement loader (public site)** — one shared, consent-gated Google Tag Manager
+  loader serves the app shell, the 404 page and the docs; nothing loads before an explicit
+  grant, and localhost / file:// / the desktop app never load it (the privacy page declares
+  it in full).
 
-### New Tools
+- **ZIP64 read and write** — the classic 4 GB / 65,535-entry limits are gone: the engine reads
+  the ZIP64 end record, its locator and the 64-bit extra fields, and writes them (a 70,000-entry
+  round trip is a test in the repo). Exotic entries decode through in-repo LZMA (method 14),
+  Bzip2 (method 12) and Zstandard (method 93) decoders — no WASM downloads, no CDN, all tested
+  against fixtures generated by the system tools.
+- **The dual-mode desktop shell** — the default is an ordinary framed window (native drag,
+  maximize on first launch, persisted geometry with monitor sanity checks); the floating
+  transparent splash stays one click away (the tray, the settings dialog, or `--floating`), and
+  a maximize request inside the splash triggers the opaque fallback the Electron compositing
+  limit demands.
+- **The single-window preference (on by default)** — opening an app closes the other tool
+  windows and centers the new one; switched off, every window stays open and the placements
+  cascade apart.
+- **The integrated console panel** — a bottom drawer (`Ctrl+\`` or the tray) that runs one
+  command at a time with streamed output, a 512 KB forward cap, a Stop control and an exit
+  code line; the honest limit (no TTY — full-screen programs still need the external terminal
+  tool) is documented in KNOWN-ISSUES.
+- **User-configurable global hotkeys** — the show chord (default `Ctrl+Alt+Shift+F`) and up to
+  four tool chords, persisted in the user-data folder and registered through the desktop
+  bridge; the tray gains quick tool launchers (hash, compress, convert, inspect).
+- **The opt-in update checker** — one GitHub releases query from the main process, OFF by
+  default, answered honestly (never a silent ping; the web build makes zero network calls).
+- **Portable data directory** — `--data-dir=<path>` (or `FLOATAM_DATA_DIR`) relocates the whole
+  settings root next to the executable for true portable installs.
+- **The about window with the author profile** — the version and tech line, GitHub / Docs /
+  Scholar / ORCiD / LinkedIn links, the email copy, the education and highlights profile, and
+  the support QR.
+- **Privacy and accountability additions** — PII Redaction (one click masks emails, phones,
+  IPs, cards and SSN-like shapes in the Text Workbench), the in-place edit audit log
+  (renames, moves and deletions recorded locally, capped at 500, exportable as JSON), and the
+  Tritanopia-safe theme (the twelfth interface theme).
+- **Tool usage heatmap** — every tool launch is counted locally and the settings panel ranks
+  the ten most-used tools as bars.
+- **Tutorial mode** — a guide strip that names the drop zones, the FSA requirements and the
+  core shortcuts while it is on.
+- **Clipboard path sanitizer** — copied paths honor a saved format (Windows, POSIX, or
+  POSIX with escaped spaces).
+- **The Firefox/Safari export companion** — non-FSA browsers extracting an archive get the
+  flattened downloads plus a generated `reassemble.ps1` / `.sh` that rebuilds the folder
+  structure in the downloads folder.
+- **Voice fallback guidance** — an empty speech-synthesis list now points at the OS voice-pack
+  install pages instead of a dead selector.
+- **`scripts/embed-icon.py`** — the documented rcedit path for embedding the branded icon into
+  a built executable after the fact (Windows Developer Mode users).
 
-- **Find and Replace Text** — A new entry in the **Text Formatting** submenu. It pops up two small dialog boxes
-  (powered by `Microsoft.VisualBasic.Interaction.InputBox`) asking for the search string and the replacement string,
-  then performs a **literal, case-sensitive** find-and-replace across the entire file content using .NET's
-  `String.Replace` method. No regex or wildcards are involved, so `$`, `^`, `.`, etc. are matched as ordinary
-  characters and the replacement string is also inserted verbatim (no `$1` backreference expansion). Total tool count
-  went from 40 to 41.
+- **37 new tools across the seven apps** (41 → 79, every count script-verified):
+  - **File Operations** — Batch Regex Renamer (capture-group substitution with a preview
+    confirmation), Secure File Shredder (random-byte overwrite before delete, with the honest
+    SSD wear-leveling caveat), Duplicate File Finder (SHA-256 content hashing over a bounded
+    folder walk), Folder Tree Exporter (indented ASCII tree with sizes), Batch Metadata Modifier
+    (modified + accessed timestamps through the desktop bridge; the OS protects creation time),
+    File Hash Comparator (two files, byte-for-byte verdict), Search Text in Folder (line-numbered
+    matches across a folder's text files).
+  - **Archive & Extensions** — Create TAR / TAR.GZ and Extract TAR / GZIP (a USTAR reader/writer
+    with verified header checksums, plus RFC 1952 GZIP framing with CRC + size verification),
+    Archive Integrity Verifier (per-entry CRC-32 in memory, never extracting to disk), Split
+    Archive Creator (numbered parts + a SHA-256 manifest; rejoin verifies the hash), AES-256
+    Password ZIP (the WinZip AE-2 extension: PBKDF2-HMAC-SHA1 ×1000, AES-256-CTR from counter 1,
+    HMAC-SHA1 auth — all through WebCrypto; the suite's own extractor opens what it creates),
+    Batch Extension Mapper (a mapping list like `jpeg:jpg, htm:html`).
+  - **Text Workbench** — Advanced Regex Replace (`$1`…`$9` substitution, global + multiline),
+    Case Converter (Title, Sentence, iNVERSE), Sort & Deduplicate Lines (A-Z, Z-A, numeric, by
+    length), Whitespace Visualizer (`·` spaces, `→` tabs, `¶` endings), CSV / TSV Formatter
+    (aligned columns + JSON records, delimiter-probing), Text Statistics Dashboard (Flesch reading
+    ease, word frequency, a character-distribution chart).
+  - **Encoding & Data** — Hex Editor View (offset + hex + ASCII dump), JSON Schema Validator
+    (draft-07 subset with the supported keywords named in the report), XML / HTML Formatter
+    (token-aware pretty-print and minify), Batch Hash Generator (MD5 in pure JS, SHA-1/256/512
+    through WebCrypto), Base32 / Hex codec, JWT Inspector (header + payload + time claims, and an
+    honest refusal to "verify" signatures it cannot).
+  - **Editors & Launch** — Custom Editor Profiles (your own commands with `{file}` substitution,
+    saved and listed as launch buttons), Open Terminal Here (CMD / PowerShell / Bash in the file's
+    parent directory through the desktop bridge), Set Default Application (the OS default-apps
+    surface, never a silent forced association).
+  - **File Inspector** — EXIF Data Extractor (a pure-JavaScript JPEG APP1/TIFF walker: camera,
+    dates, exposure, GPS with an OpenStreetMap link and a privacy reminder), Media Codec Inspector
+    (decoder probing with the honest fourCC limit stated), Magic Bytes Identifier (26 signatures,
+    extension-mismatch warnings), Executable Header Analyzer (PE and ELF: architecture, entry
+    point, subsystem, timestamps).
+  - **Image Studio** — Batch Image Converter, Crop & Rotate (edge-percentage crop + 90°
+    quarter-turns), EXIF Metadata Stripper (a canvas re-render — metadata is gone by
+    construction), WebP conversion with a quality slider, Color Palette Extractor (dominant
+    clusters with a CSS custom-properties export).
+- **Window snap presets** — `Ctrl+Alt+←/→/↑/↓` snap the focused window to any half screen
+  (quarters through the API), `Ctrl+Alt+Home` frees it, and a title-bar snap button cycles
+  left → right → top → bottom → free; a manual drag or resize always unsnaps first.
+- **Dock auto-hide** — a settings switch (mirrored in the dock's right-click menu) tucks the dock
+  away when the pointer leaves it; a strip over its spot reveals it, a minimized window always
+  brings it back, and the switch previews live from the dialog.
+- **Custom dock orbs** — right-click an orb to move or hide it, and the dock's Customize editor
+  builds custom orbs (a name, an icon, any tools from any apps) that fan out exactly like the
+  built-ins; the configuration persists and resets cleanly.
+- **Contextual quick actions** — right-clicking a file chip in any tray ranks the five most
+  probable tools for that file's family (a per-family ranking table in `Core/Utils.js`), each a
+  deep link that opens the app and flashes the tool card.
+- **The shell title bar** (`Core/ShellBar.js`) — the desktop shell's real window chrome: the
+  brand on the left (click = About), a plain drag strip in the middle that is the ONLY
+  `-webkit-app-region: drag` surface in the whole app, and a caption cluster (pin, compact,
+  minimize, close) mirroring the real window state through a push channel.
+- **Right-click is active everywhere** — the desktop, the dock, every window title bar, every
+  window body, the status bar, the file chips and the minimized-window chips each serve their own
+  themed context menu.
+- **The compact-splash window sweep** — entering compact mode parks every open window on the dock
+  (the mini panel is dock-focused; the windows would not fit), and leaving it restores exactly
+  the windows the sweep parked.
+- **`floatam://` deep links** — `floatam://open?app=<id>&tool=<id>` opens the suite straight at
+  any tool (validated identifiers, cold-start and warm-start paths, macOS `open-url`); the
+  installer and the deb postinst register the protocol per-user.
+- **The Read/Stop voice toggle** — every output panel's Read button flips to a Stop button while
+  it speaks (and back on end or error), a second click cancels instead of stacking a second
+  utterance, and closing a window cancels its own reading.
+- **The full documentation set on ReadTheDocs** — every page opens with a TL;DR, enumerations are
+  tables, flows are Mermaid diagrams, the figures are script-counted from the code
+  (`scripts/gen-docs-figures.py`), and the menu + settings reference pages are generated from the
+  code's own inventories.
+- **The release pipeline** — the tag-driven release workflow (verify → checked draft → dispatch),
+  the per-OS desktop matrix (portable AND installer, SHA-256 sidecars, never auto-publishing, the
+  publish job after every platform attached), the Pages publish with a bundle-validation gate, and
+  the CI running the same gate suite as the local pre-release check.
+- **The gate suite** (`scripts/verify-suite.py`) — syntax, wiring, docs-vs-code counts, changelog
+  structure, single-source version agreement, link checking and a forbidden-artifact scan, all
+  code-first.
+- **The icon chain** (`scripts/gen-favicons.py`) — one `Assets/logo.svg` generates every
+  derivative: the web favicon suite, the desktop `icon.ico` at 256 px, and the transparent splash
+  logo.
 
-### Hardening
+### Fixed
 
-- **`-ExecutionPolicy Bypass`** has been added to *every* PowerShell invocation. Previously only one command carried
-  this flag, which meant the other tools could silently fail on systems with restrictive execution policies
-  (e.g. `AllSigned` or `Restricted`). This flag is scoped to the spawned `powershell.exe` process only and does not
-  change the user's permanent execution policy.
-- **`-LiteralPath`** is now used wherever a file path is passed to a cmdlet. This prevents PowerShell's wildcard
-  interpreter from misinterpreting file names that contain `[`, `]`, `?`, or `*`.
-- All `MessageBox::Show` calls are now piped to `Out-Null` so the popup blocks until the user dismisses it, preventing
-  PowerShell from exiting early and silently dropping the dialog.
-- Added `| Out-Null` to `New-Item` calls where the return object was not needed, removing stray console output.
+- **The Developer Toolbox window was dead on arrival** — the tab switcher crashed on open
+  (`sections[id].style.display` against the section wrappers instead of their roots), so the
+  toolbox opened blank every time. The switcher now addresses the section roots; the same
+  defect class was swept from every sibling app.
+- **The Image Studio empty state sat on top of the controls** — the preview host shrank below
+  its content (a flex-shrink leak), letting the empty state's Pick button visibly overlap the
+  options row. The host now refuses to shrink below content; the pairwise-overlap audit
+  reports zero overlaps across all fifteen app windows and the settings dialog.
+- **The desktop shell swallowed real mouse input on half the app** — the whole desktop surface was
+  the window drag region, so right-clicks on the desktop were dead, the dock fans' items could not
+  be clicked, and the settings dialog read as frozen. The title-bar redesign confines the drag
+  region to the one strip that owns it, and the whole app now receives its events everywhere.
+- **The dock teleported and "messed" when dragged** — the centered default was anchored through a
+  transform, so the layout box sat far from the visual box and every drag read the phantom
+  geometry. The dock is now placed and moved in explicit pixels only, a default-anchored dock
+  re-centers through a `ResizeObserver` whenever its own size changes, and the drag clamps read
+  the numbers the user sees.
+- **A click on the empty toolbar could pin the dock** — any press that did not land on a button
+  used to run the full drag pinning. The drag now starts only from the remodeled grip, the
+  dividers, the chips lane or the dock's padding, and a real 2 px-slop move is required before
+  anything is pinned or persisted.
+- **Tooltips shipped ON and noisy** — the hover hint cards now default to **off** (the switch
+  stays in Settings → General, previews live, and applies before first paint), matching the
+  quiet-by-default contract.
+- **The Read button stacked utterances** — clicking Read twice queued a second, overlapping
+  speech; the toggle contract above replaces that.
+- **Horizontal scrollbars could flash on hover-opened menus** — beyond the per-surface
+  `overflow-x: hidden` hardening, the horizontal scrollbar rail is now hidden at the engine level
+  across the whole suite and long output lines wrap instead of demanding a rail: no surface ever
+  shows a horizontal scrollbar.
+- **Menus could overflow the bottom edge** — a tall menu opened near the bottom with no flip room
+  now pins into the viewport instead of poking past it.
+- **Settings and the palette could open under a pending confirmation** — both open paths now wait
+  for the confirm and say why with a toast.
+- **Same-version content updates never refreshed installed apps** — the service worker cache
+  stamp carries a revision suffix that changes whenever published content changes under a pinned
+  version, and a replacing worker deletes Floatam's own caches before precaching, so updates
+  always land fresh.
+- **The window default geometry was cramped** — the open-app default rises to 860×620 and every
+  app window grew a step (the workbenches 1020×760 and up), on top of the shell's own 1560×980.
 
-### Documentation
+### Changed
 
-- File-name references throughout the README have been corrected to match the actual deliverables
-  (`HmbToolsInstaller.reg` and `RemoveHmbTools.reg`).
-- The "Find and Replace Text" entry now points to an actual implementation rather than an advertised-but-missing tool.
-- Split version history into this `CHANGELOG.md` file; the README now focuses on usage and keeps a brief link to this
-  file at the top.
+- **The desktop app moved to the repository root** (the packaging mirror): `electron-main.js`,
+  `preload.js` and `build/` sit beside `index.html`, the root `package.json` carries the build
+  block, and the whole chain is `python scripts/gen-favicons.py && npm run build && node
+  scripts/dereference-standalone.js && npx electron-builder --win --publish never`.
+- **Both flavors on every OS, clean artifact names** — Windows portable `.exe` + NSIS setup,
+  Linux AppImage + `.deb`, macOS zip + DMG (arm64 + x64), named
+  `Floatam-0.2.0-<os>-<arch>-{Portable|Setup}.<ext>` (no timestamps, no round markers), with the
+  icon embedded from the ≥256 px source, `deleteAppDataOnUninstall: false`, and the NSIS upgrade
+  notice.
+- **The toolchain pins** move to Electron 45.5.0 + electron-builder 26.18.0 (the proven
+  reference-application pair), restoring the embedded exe icon without the winCodeSign workaround.
+- **The license moves to CC BY-NC 4.0** with a reserved-ideas IP notice — open source, not open
+  invention; commercial use needs written permission (see `IP_NOTICE.md`).
+- **A bigger, roomier app** — the desktop shell opens at 1560×980 (clamped into the primary work
+  area on first launch), the settings dialog widens to 1060×680, and every app window grew by the
+  same step.
+- **The remodeled dock handle and chips** — the grip is a real raised handle pill with hover and
+  keyboard-focus states; minimized-window chips are raised mini-cards with a restore hint.
+- **The status footer is a status strip in every mode** — the shell's window controls moved to the
+  title bar's caption cluster where they belong; the footer keeps the brand, the live status
+  chips, the install entry and the palette and settings shortcuts.
+- **Session restore** — the "Reopen windows on launch" setting is real: the open-window set
+  persists on every lifecycle event and reopens on the next launch (minimized windows reopen
+  minimized).
+- **One version, one date** — `package.json` is the single editable version; `scripts/sync-version.py`
+  verifies every other copy (CITATION.cff, the service worker stamp, the JSON-LD, the About
+  dialog, the docs) agrees, in CI and before every release.
 
-### Removal / Cleanup
+## [0.1.0] - 2026-12-18
 
-- The uninstaller (`RemoveHmbTools.reg`) was rewritten to remove every top-level submenu created by the v2.0 installer
-  (`FileOps`, `ArchiveExt`, `TextFormat`, `TextEncode`, `OpenWith`, `FileInfo`, `ImageMedia`) plus legacy keys from
-  pre-release builds (`HMB_WinMenu_Suite`, `HMB_WinMenu_Suite_NetworkWeb`, `*` / `Directory` shell entries) so users
-  upgrading from any prior revision get a clean slate before re-applying.
+The initial release: the HMB WinMenu Suite (41 Windows right-click tools across 7 registry submenus)
+rebuilt from scratch as a portable, installable suite of floating apps.
 
----
+### Added
 
-## [v1.0] — Initial Release
+- **The floating shell** — draggable, resizable floating windows with focus management, minimize-to-dock
+  chips, maximize with restore, and persisted-and-sanity-checked window bounds.
+- **The dock** — a draggable launcher where hovering a category orb cascades that app's tools out in an
+  animated fan; clicking an orb opens the app; every fan item deep-links to its tool inside the window.
+- **The menu system** — hover-to-open menus with hover-to-switch while open, staggered item animations,
+  arrow-key navigation with wraparound, three-way close (Escape re-focusing the trigger, one outside
+  click, the trigger itself), tooltips rendered on disabled rows too, and submenus.
+- **The command palette** (Ctrl+K) — fuzzy scoring over every app, tool and shell action, grouped
+  results, and a recents section.
+- **The seven apps with all 41 remodeled tools** — File Operations (8), Archive & Extensions (5),
+  Text Workbench (8), Encoding & Data (8), Editors & Launch (6), File Inspector (3), Image Studio (3);
+  the complete mapping against the original suite is [FEATURE-MATRIX.md](FEATURE-MATRIX.md).
+- **The ZIP engine** — real archive creation (LZ77 + fixed-Huffman deflate with a stored fallback) and
+  extraction (stored, fixed and dynamic blocks) with CRC-32 verification, written from scratch with
+  zero dependencies and zero native codecs.
+- **The file bridge** — in-place edit, rename, move and delete through the File System Access API,
+  remembered favorite folders in IndexedDB for one-click moves, and honest degradation (save pickers
+  and downloads) everywhere else.
+- **The theme engine** — 11 interface themes and 5 typography families from one registry, applied
+  before first paint.
+- **The accessibility suite** — text scaling, high contrast, reduced motion (honoring the OS
+  preference), dyslexia-friendly spacing, a color-blind-safe palette, underlined links, large click
+  targets and enhanced focus rings.
+- **The settings dialog** — a vertical tab rail, a flat search index that jumps to the row and rings
+  it, a draft-until-save model with live theme preview, settings import/export, and voice selection
+  for the read-aloud action.
+- **The desktop shell** — an Electron main with persisted window state, single-instance forwarding,
+  a tray, an always-on-top floating mode (Ctrl+Alt+F), and a whitelisted editor-launch bridge
+  (VS Code, Notepad++, Sublime, Vim, IntelliJ, Neovim, Emacs).
+- **The PWA surface** — a version-stamped service worker, a relative-start-URL manifest with maskable
+  icons, and install handling in the status footer.
 
-The first public release of HMB WinMenu Suite.
+### Fixed (defects caught by the verification suite before release)
 
-- Seven submenus: File Operations, Archive & Extensions, Text Formatting, Text Encoding & Data, Open With / Editors,
-  File Info & Properties, Image & Media Tools.
-- 40 tools total, all driven by hidden PowerShell one-liners.
-- Single installer (`HmbToolsInstaller.reg`) and a single uninstaller (`RemoveHmbTools.reg`).
-- No third-party dependencies — only stock Windows 10 / 11 and Windows PowerShell 5.1.
+- The app registry loaded after the app files, so the seven apps never registered; the load order is
+  now registry-first.
+- The ZIP engine originally delegated to `CompressionStream("deflate-raw")`, which crashes some
+  Chromium builds; the engine was rewritten in pure JavaScript so it cannot fail that way anywhere.
+- The settings search index covered only the rendered tab, so rows of other tabs were unfindable; one
+  flat catalog now feeds both the renderer and the index.
 
----
+### Removed (against the original suite)
 
-## Upgrade Path
-
-| From → To       | Recommended Steps                                                                                                   |
-|:-----------------|:---------------------------------------------------------------------------------------------------------------------|
-| v1.0 → v2.0      | 1. Run `RemoveHmbTools.reg` to clear all v1.0 entries. 2. Run the new `HmbToolsInstaller.reg`. 3. Restart `explorer.exe`. |
-| v2.0 → v2.0      | No action needed. Re-running the installer overwrites the same keys in place.                                       |
-| Any → None       | Run `RemoveHmbTools.reg` at any time. The uninstaller is forward- and backward-compatible with both v1.0 and v2.0.   |
-
----
-
-## Reporting Issues
-
-If you encounter a tool that still misbehaves after v2.0, please open an issue on the project's issue tracker with:
-
-1. The tool's exact menu label (e.g. "Quick Rename (Replace Space)").
-2. The Windows version (e.g. Windows 11 23H2).
-3. The PowerShell version (`$PSVersionTable` output, specifically `$PSVersionTable.PSVersion`).
-4. The exact file path you right-clicked on (or a representative example), including any special characters.
-5. What you expected vs. what actually happened.
-
-Pull requests that fix or add tools are welcome and will be credited in the next release's changelog entry.
+- The registry installer/uninstaller (`HmbToolsInstaller.reg`, `RemoveHmbTools.reg`), the UAC prompt,
+  the `explorer.exe` restart, and the per-tool hidden PowerShell one-liners — replaced by the portable
+  web app and the optional desktop shell.

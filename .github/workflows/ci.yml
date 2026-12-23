@@ -1,0 +1,60 @@
+# ci.yml — the continuous verification for Floatam.
+# The gates mirror scripts/verify-suite.py exactly (the same suite runs locally before every
+# release): syntax, wiring, counts, changelog structure, version agreement, links and hygiene.
+# The docs job builds the ReadTheDocs tree with -W (warnings are errors).
+
+name: "CI"
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: "read"
+
+jobs:
+  verify:
+    name: "Verify (syntax, wiring, counts, changelog, links, hygiene)"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 20
+    steps:
+      - name: "Checkout repository"
+        uses: "actions/checkout@v7"
+      - name: "Setup Node"
+        uses: "actions/setup-node@v5"
+        with:
+          node-version: "24"
+      - name: "Setup Python"
+        uses: "actions/setup-python@v7"
+        with:
+          python-version: "3.12"
+      - name: "Install the docs build dependencies"
+        run: "python -m pip install -r docs/requirements.txt"
+      - name: "Run the gate suite"
+        run: "python scripts/verify-suite.py"
+      - name: "Build the docs with warnings as errors"
+        run: "python -m sphinx -W --keep-going docs docs/_build/html"
+      - name: "Verify the icon chain is complete"
+        run: "python scripts/gen-favicons.py --check 2>/dev/null || python -c \"import os,sys; files=['favicon-16x16.png','favicon-32x32.png','favicon-96x96.png','apple-touch-icon.png','android-chrome-192x192.png','android-chrome-512x512.png','mstile-150x150.png','favicon.ico','icon.ico','splash-logo.png']; missing=[f for f in files if not os.path.exists(os.path.join('Assets',f))]; sys.exit('missing icons: %s' % missing if missing else 0)\""
+
+  boot-check:
+    name: "Boot the suite headless"
+    runs-on: "ubuntu-latest"
+    timeout-minutes: 15
+    steps:
+      - name: "Checkout repository"
+        uses: "actions/checkout@v7"
+      - name: "Serve the suite"
+        run: "python -m http.server 8901 --directory . &"
+      - name: "Wait for the server"
+        run: "for i in $(seq 1 20); do curl -sf http://127.0.0.1:8901/index.html > /dev/null && break || sleep 1; done"
+      - name: "Smoke the entry assets"
+        run: |
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8901/index.html)" = "200"
+          for script in $(grep -o 'src="[^"]*\.js"' index.html | cut -d'"' -f2); do
+            test "$(curl -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:8901/$script")" = "200" || { echo "missing: $script"; exit 1; }
+          done
+          echo "every wired script serves 200"

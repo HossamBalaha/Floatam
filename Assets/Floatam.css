@@ -1,0 +1,4223 @@
+/* Floatam.css — the single stylesheet: theme tokens, the desktop shell, floating windows, the animated
+   menu system, the dock with its hover fan, the palette, the settings dialog, and every app component.
+   Every color is a token per theme; every animation respects [data-reducemotion="1"]. */
+
+/* ============================================================
+   THE THEME TOKENS — light default first, then every registry family.
+   The registry lives in Core/ThemeEngine.js; this file implements it.
+   ============================================================ */
+
+:root,
+[data-theme="ModernLight"] {
+  --canvasTop: #eef1f6;
+  --canvasBottom: #dfe6f0;
+  --surface: #ffffff;
+  --surfaceSoft: #f3f6fa;
+  --surfaceRaised: #ffffff;
+  --border: #d8e0ec;
+  --borderStrong: #b7c3d6;
+  --text: #1b2534;
+  --textMuted: #5b6b83;
+  --accent: #0f766e;
+  --accentSoft: rgba(15, 118, 110, 0.12);
+  --accentText: #ffffff;
+  --accentContrast: #0b5c56;
+  --danger: #b91c1c;
+  --dangerSoft: rgba(185, 28, 28, 0.1);
+  --success: #047857;
+  --warning: #b45309;
+  --shadow: 0 18px 48px rgba(23, 42, 74, 0.16), 0 2px 8px rgba(23, 42, 74, 0.08);
+  --shadowSmall: 0 6px 18px rgba(23, 42, 74, 0.12);
+  --focusRing: rgba(13, 148, 136, 0.55);
+  --wallpaperGrid: rgba(27, 37, 52, 0.05);
+  --scheme: light;
+}
+
+[data-theme="ModernDark"] {
+  --canvasTop: #0a1120;
+  --canvasBottom: #101a30;
+  --surface: #131d31;
+  --surfaceSoft: #0f1828;
+  --surfaceRaised: #17223a;
+  --border: #22304d;
+  --borderStrong: #33456a;
+  --text: #dde6f2;
+  --textMuted: #93a4c0;
+  --accent: #2dd4bf;
+  --accentSoft: rgba(45, 212, 191, 0.14);
+  --accentText: #062a26;
+  --accentContrast: #5eead4;
+  --danger: #f87171;
+  --dangerSoft: rgba(248, 113, 113, 0.14);
+  --success: #34d399;
+  --warning: #fbbf24;
+  --shadow: 0 22px 56px rgba(0, 0, 0, 0.5), 0 3px 10px rgba(0, 0, 0, 0.4);
+  --shadowSmall: 0 8px 22px rgba(0, 0, 0, 0.45);
+  --focusRing: rgba(45, 212, 191, 0.6);
+  --wallpaperGrid: rgba(221, 230, 242, 0.045);
+  --scheme: dark;
+}
+
+[data-theme="Cyberpunk"] {
+  --canvasTop: #0a0a14;
+  --canvasBottom: #12061f;
+  --surface: #12121f;
+  --surfaceSoft: #0e0e19;
+  --surfaceRaised: #191930;
+  --border: #2c1d4d;
+  --borderStrong: #47307a;
+  --text: #f2e9ff;
+  --textMuted: #a793d6;
+  --accent: #ff2fb3;
+  --accentSoft: rgba(255, 47, 179, 0.16);
+  --accentText: #1a0212;
+  --accentContrast: #19e3ff;
+  --danger: #ff5470;
+  --dangerSoft: rgba(255, 84, 112, 0.15);
+  --success: #19ffb2;
+  --warning: #ffd166;
+  --shadow: 0 22px 60px rgba(10, 0, 24, 0.7), 0 0 18px rgba(255, 47, 179, 0.12);
+  --shadowSmall: 0 8px 24px rgba(10, 0, 24, 0.6);
+  --focusRing: rgba(255, 47, 179, 0.65);
+  --wallpaperGrid: rgba(255, 47, 179, 0.05);
+  --scheme: dark;
+}
+
+[data-theme="Matrix"] {
+  --canvasTop: #000800;
+  --canvasBottom: #001000;
+  --surface: #001800;
+  --surfaceSoft: #001300;
+  --surfaceRaised: #012a01;
+  --border: #0a3d0a;
+  --borderStrong: #126612;
+  --text: #c8ffd0;
+  --textMuted: #63c073;
+  --accent: #22ff55;
+  --accentSoft: rgba(34, 255, 85, 0.12);
+  --accentText: #00220a;
+  --accentContrast: #7dffa0;
+  --danger: #ff6b6b;
+  --dangerSoft: rgba(255, 107, 107, 0.12);
+  --success: #22ff55;
+  --warning: #ffe066;
+  --shadow: 0 22px 60px rgba(0, 12, 0, 0.8), 0 0 16px rgba(34, 255, 85, 0.1);
+  --shadowSmall: 0 8px 22px rgba(0, 12, 0, 0.7);
+  --focusRing: rgba(34, 255, 85, 0.6);
+  --wallpaperGrid: rgba(34, 255, 85, 0.05);
+  --scheme: dark;
+}
+
+[data-theme="RetroArcade"] {
+  --canvasTop: #f5ecd7;
+  --canvasBottom: #ecdcb8;
+  --surface: #fff8e8;
+  --surfaceSoft: #f8efdc;
+  --surfaceRaised: #fffdf5;
+  --border: #dcc79b;
+  --borderStrong: #b89b62;
+  --text: #3a2c1a;
+  --textMuted: #7c6a4c;
+  --accent: #c24310;
+  --accentSoft: rgba(194, 67, 16, 0.12);
+  --accentText: #ffffff;
+  --accentContrast: #a3380c;
+  --danger: #b3261e;
+  --dangerSoft: rgba(179, 38, 30, 0.1);
+  --success: #2f7d32;
+  --warning: #b45309;
+  --shadow: 0 16px 40px rgba(90, 62, 20, 0.22), 0 2px 6px rgba(90, 62, 20, 0.14);
+  --shadowSmall: 0 6px 16px rgba(90, 62, 20, 0.18);
+  --focusRing: rgba(226, 87, 30, 0.55);
+  --wallpaperGrid: rgba(58, 44, 26, 0.06);
+  --scheme: light;
+}
+
+[data-theme="SolarizedLight"] {
+  --canvasTop: #fdf6e3;
+  --canvasBottom: #f2e9d0;
+  --surface: #fffbf0;
+  --surfaceSoft: #f5eed9;
+  --surfaceRaised: #fffdf6;
+  --border: #e3dcc4;
+  --borderStrong: #c9c0a0;
+  --text: #073642;
+  --textMuted: #586e75;
+  --accent: #1a6aa8;
+  --accentSoft: rgba(26, 106, 168, 0.12);
+  --accentText: #ffffff;
+  --accentContrast: #15578c;
+  --danger: #cb4b16;
+  --dangerSoft: rgba(203, 75, 22, 0.1);
+  --success: #859900;
+  --warning: #b58900;
+  --shadow: 0 16px 40px rgba(88, 110, 117, 0.18), 0 2px 6px rgba(88, 110, 117, 0.1);
+  --shadowSmall: 0 6px 16px rgba(88, 110, 117, 0.14);
+  --focusRing: rgba(38, 139, 210, 0.55);
+  --wallpaperGrid: rgba(7, 54, 66, 0.05);
+  --scheme: light;
+}
+
+[data-theme="SolarizedDark"] {
+  --canvasTop: #002b36;
+  --canvasBottom: #012732;
+  --surface: #073642;
+  --surfaceSoft: #05303b;
+  --surfaceRaised: #0a4250;
+  --border: #0e4c5c;
+  --borderStrong: #176877;
+  --text: #eee8d5;
+  --textMuted: #93a1a1;
+  --accent: #2aa198;
+  --accentSoft: rgba(42, 161, 152, 0.16);
+  --accentText: #00252b;
+  --accentContrast: #5fd3c7;
+  --danger: #dc322f;
+  --dangerSoft: rgba(220, 50, 47, 0.16);
+  --success: #859900;
+  --warning: #b58900;
+  --shadow: 0 22px 56px rgba(0, 8, 10, 0.6), 0 3px 10px rgba(0, 8, 10, 0.45);
+  --shadowSmall: 0 8px 22px rgba(0, 8, 10, 0.5);
+  --focusRing: rgba(42, 161, 152, 0.6);
+  --wallpaperGrid: rgba(238, 232, 213, 0.05);
+  --scheme: dark;
+}
+
+[data-theme="Monokai"] {
+  --canvasTop: #272822;
+  --canvasBottom: #1e1f1a;
+  --surface: #31322c;
+  --surfaceSoft: #2a2b25;
+  --surfaceRaised: #3b3c34;
+  --border: #45463c;
+  --borderStrong: #5d5e4e;
+  --text: #f8f8f2;
+  --textMuted: #a5a48f;
+  --accent: #d31c62;
+  --accentSoft: rgba(211, 28, 98, 0.15);
+  --accentText: #ffffff;
+  --accentContrast: #fd85b0;
+  --danger: #dc322f;
+  --dangerSoft: rgba(220, 50, 47, 0.15);
+  --success: #a6e22e;
+  --warning: #e6db74;
+  --shadow: 0 22px 56px rgba(0, 0, 0, 0.55), 0 3px 10px rgba(0, 0, 0, 0.4);
+  --shadowSmall: 0 8px 22px rgba(0, 0, 0, 0.45);
+  --focusRing: rgba(249, 38, 114, 0.6);
+  --wallpaperGrid: rgba(248, 248, 242, 0.05);
+  --scheme: dark;
+}
+
+[data-theme="GitHubDark"] {
+  --canvasTop: #0d1117;
+  --canvasBottom: #010409;
+  --surface: #161b22;
+  --surfaceSoft: #110e16;
+  --surfaceRaised: #1c2129;
+  --border: #30363d;
+  --borderStrong: #484f58;
+  --text: #e6edf3;
+  --textMuted: #8b949e;
+  --accent: #58a6ff;
+  --accentSoft: rgba(88, 166, 255, 0.14);
+  --accentText: #04121f;
+  --accentContrast: #8cc0ff;
+  --danger: #f85149;
+  --dangerSoft: rgba(248, 81, 73, 0.14);
+  --success: #3fb950;
+  --warning: #d29922;
+  --shadow: 0 22px 56px rgba(1, 4, 9, 0.7), 0 3px 10px rgba(1, 4, 9, 0.5);
+  --shadowSmall: 0 8px 22px rgba(1, 4, 9, 0.55);
+  --focusRing: rgba(88, 166, 255, 0.6);
+  --wallpaperGrid: rgba(230, 237, 243, 0.04);
+  --scheme: dark;
+}
+
+[data-theme="TritanopiaSafe"] {
+  /* The tritanopia-optimized family: warm neutrals with an orange accent - no blue/yellow
+     distinctions carry meaning anywhere in the palette (the Category 5 accessibility ask). */
+  --canvasTop: #f6f3ed;
+  --canvasBottom: #ebe5da;
+  --surface: #ffffff;
+  --surfaceSoft: #f7f3ec;
+  --surfaceRaised: #fffdf8;
+  --border: #ded6c6;
+  --borderStrong: #b9ad96;
+  --text: #2b2620;
+  --textMuted: #6d6353;
+  --accent: #b45309;
+  --accentSoft: rgba(180, 83, 9, 0.12);
+  --accentText: #ffffff;
+  --accentContrast: #92400e;
+  --danger: #b91c1c;
+  --dangerSoft: rgba(185, 28, 28, 0.1);
+  --success: #15803d;
+  --warning: #a16207;
+  --shadow: 0 18px 48px rgba(70, 60, 40, 0.18), 0 2px 8px rgba(70, 60, 40, 0.1);
+  --shadowSmall: 0 6px 18px rgba(70, 60, 40, 0.14);
+  --focusRing: rgba(180, 83, 9, 0.55);
+  --wallpaperGrid: rgba(43, 38, 32, 0.05);
+  --scheme: light;
+}
+
+[data-theme="HighContrastLight"] {
+  --canvasTop: #ffffff;
+  --canvasBottom: #f2f2f2;
+  --surface: #ffffff;
+  --surfaceSoft: #f5f5f5;
+  --surfaceRaised: #ffffff;
+  --border: #000000;
+  --borderStrong: #000000;
+  --text: #000000;
+  --textMuted: #1f1f1f;
+  --accent: #0000cc;
+  --accentSoft: rgba(0, 0, 204, 0.1);
+  --accentText: #ffffff;
+  --accentContrast: #0000cc;
+  --danger: #a30000;
+  --dangerSoft: rgba(163, 0, 0, 0.1);
+  --success: #005c00;
+  --warning: #6b4300;
+  --shadow: 0 0 0 2px #000000;
+  --shadowSmall: 0 0 0 2px #000000;
+  --focusRing: #0000cc;
+  --wallpaperGrid: rgba(0, 0, 0, 0.08);
+  --scheme: light;
+}
+
+[data-theme="HighContrastDark"] {
+  --canvasTop: #000000;
+  --canvasBottom: #000000;
+  --surface: #000000;
+  --surfaceSoft: #0a0a0a;
+  --surfaceRaised: #111111;
+  --border: #ffffff;
+  --borderStrong: #ffffff;
+  --text: #ffffff;
+  --textMuted: #e6e6e6;
+  --accent: #ffe600;
+  --accentSoft: rgba(255, 230, 0, 0.16);
+  --accentText: #000000;
+  --accentContrast: #ffe600;
+  --danger: #ff7b7b;
+  --dangerSoft: rgba(255, 123, 123, 0.18);
+  --success: #6bff8f;
+  --warning: #ffd166;
+  --shadow: 0 0 0 2px #ffffff;
+  --shadowSmall: 0 0 0 2px #ffffff;
+  --focusRing: #ffe600;
+  --wallpaperGrid: rgba(255, 255, 255, 0.1);
+  --scheme: dark;
+}
+
+[data-theme="OledBlack"] {
+  --canvasTop: #000000;
+  --canvasBottom: #000000;
+  --surface: #000000;
+  --surfaceSoft: #000000;
+  --surfaceRaised: #0a0a0a;
+  --border: #1f1f1f;
+  --borderStrong: #2e2e2e;
+  --text: #e8e8e8;
+  --textMuted: #9a9a9a;
+  --accent: #00e5a0;
+  --accentSoft: rgba(0, 229, 160, 0.14);
+  --accentText: #000000;
+  --accentContrast: #00e5a0;
+  --danger: #ff6b6b;
+  --dangerSoft: rgba(255, 107, 107, 0.16);
+  --success: #35e08c;
+  --warning: #ffd166;
+  --shadow: 0 10px 34px rgba(0, 0, 0, 0.9);
+  --shadowSmall: 0 4px 14px rgba(0, 0, 0, 0.85);
+  --focusRing: #00e5a0;
+  --wallpaperGrid: rgba(255, 255, 255, 0.04);
+  --scheme: dark;
+}
+
+/* ============================================================
+   THE BASE LAYER
+   ============================================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--fontStack, system-ui, sans-serif);
+  color: var(--text);
+  background: var(--canvasTop);
+  color-scheme: var(--scheme);
+  font-size: calc(14px * var(--textScaleFactor, 1));
+  line-height: 1.5;
+}
+
+button {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+/* The typography families (registry in Core/ThemeEngine.js). */
+[data-typography="Modern"] {
+  --fontStack: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+[data-typography="Retro"] {
+  --fontStack: "Courier New", "Lucida Console", ui-monospace, monospace;
+}
+
+[data-typography="Playful"] {
+  --fontStack: "Comic Sans MS", "Chalkboard SE", "Segoe Print", "Bradley Hand", cursive, sans-serif;
+}
+
+[data-typography="Elegant"] {
+  --fontStack: Georgia, "Times New Roman", "Noto Serif", serif;
+}
+
+[data-typography="Mono"] {
+  --fontStack: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+/* The text-scale switch (90–130%). */
+[data-textscale="90"] { --textScaleFactor: 0.9; }
+[data-textscale="95"] { --textScaleFactor: 0.95; }
+[data-textscale="100"] { --textScaleFactor: 1; }
+[data-textscale="105"] { --textScaleFactor: 1.05; }
+[data-textscale="110"] { --textScaleFactor: 1.1; }
+[data-textscale="115"] { --textScaleFactor: 1.15; }
+[data-textscale="120"] { --textScaleFactor: 1.2; }
+[data-textscale="125"] { --textScaleFactor: 1.25; }
+[data-textscale="130"] { --textScaleFactor: 1.3; }
+
+/* The dyslexia-friendly mode: relaxed spacing on the hyperlegible stack (matches whether the
+   attribute sits on <html> — where the suite writes it — or on <body>). */
+[data-dyslexia="1"] body,
+body[data-dyslexia="1"] {
+  font-family: "Atkinson Hyperlegible", "Verdana", "Tahoma", var(--fontStack);
+  letter-spacing: 0.045em;
+  word-spacing: 0.14em;
+  line-height: 1.7;
+}
+
+/* The high-contrast switch strengthens borders and text on top of the theme. */
+[data-highcontrast="1"] {
+  --border: var(--borderStrong);
+}
+
+[data-highcontrast="1"] .FloatWindow,
+[data-highcontrast="1"] .Dock,
+[data-highcontrast="1"] .MenuPanel,
+[data-highcontrast="1"] .SettingsBox,
+[data-highcontrast="1"] .PaletteBox {
+  border-width: 2px;
+}
+
+/* The color-blind-safe palette swaps the status colors. */
+[data-colorblind="1"] {
+  --danger: #b45309;
+  --dangerSoft: rgba(180, 83, 9, 0.12);
+  --success: #1d4ed8;
+  --warning: #0e7490;
+}
+
+/* Underlined links switch. */
+[data-underlinelinks="1"] a {
+  text-decoration: underline;
+}
+
+/* Large click targets switch (the toggle grows its own way — a blanket 44px used to stretch
+   the 42×24 pill into a square; form fields join the coverage they used to miss). */
+[data-largetargets="1"] button,
+[data-largetargets="1"] .MenuTrigger,
+[data-largetargets="1"] .MenuItem,
+[data-largetargets="1"] .DockOrb,
+[data-largetargets="1"] .MiniButton {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+[data-largetargets="1"] input,
+[data-largetargets="1"] select {
+  min-height: 44px;
+}
+
+/* The small controls (checkboxes, radios, swatches, ranges) grow proportionally in the
+   large-target mode instead of inheriting the 44px text-input floor (a 44px checkbox
+   would tear its label row apart). */
+[data-largetargets="1"] input[type="checkbox"],
+[data-largetargets="1"] input[type="radio"],
+[data-largetargets="1"] input[type="color"],
+[data-largetargets="1"] input[type="range"] {
+  min-height: 0;
+}
+
+/* The toggle enlarges proportionally instead of distorting. */
+[data-largetargets="1"] .SettingToggle {
+  width: 52px;
+  height: 30px;
+}
+
+[data-largetargets="1"] .SettingToggle::after {
+  width: 22px;
+  height: 22px;
+  top: 4px;
+  left: 4px;
+}
+
+[data-largetargets="1"] .SettingToggle:checked::after {
+  left: 26px;
+}
+
+/* ============================================================
+   THE NATIVE CONTROL RESTYLING — every input type follows the design system
+   (the OS chrome for checkboxes, radios, selects, ranges, color swatches and
+   date fields ignores the theme and differs per OS; these rules replace it
+   with themed controls built from the same tokens every other control uses).
+   ============================================================ */
+
+/* THE CHECKBOX: the native box becomes the themed box with an accent check. The
+   .SettingToggle pill keeps its own design (excluded everywhere below). */
+input[type="checkbox"]:not(.SettingToggle) {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 0;
+  border: 2px solid var(--borderStrong);
+  border-radius: 5px;
+  background: var(--surface);
+  cursor: pointer;
+  position: relative;
+  flex: 0 0 auto;
+  transition: border-color 120ms ease, background 120ms ease;
+}
+
+input[type="checkbox"]:not(.SettingToggle):hover {
+  border-color: var(--accent);
+}
+
+input[type="checkbox"]:not(.SettingToggle):checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+input[type="checkbox"]:not(.SettingToggle):checked::after {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 1px;
+  width: 5px;
+  height: 9px;
+  border: solid var(--accentText);
+  border-width: 0 2px 2px 0;
+  transform: rotate(40deg);
+}
+
+input[type="checkbox"]:not(.SettingToggle):disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* THE RADIO: the native circle becomes the themed ring with an accent dot. */
+input[type="radio"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 0;
+  border: 2px solid var(--borderStrong);
+  border-radius: 50%;
+  background: var(--surface);
+  cursor: pointer;
+  position: relative;
+  flex: 0 0 auto;
+  transition: border-color 120ms ease;
+}
+
+input[type="radio"]:hover {
+  border-color: var(--accent);
+}
+
+input[type="radio"]:checked {
+  border-color: var(--accent);
+}
+
+input[type="radio"]:checked::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translate(-50%, -50%);
+}
+
+input[type="radio"]:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* THE SELECT: the native OS arrow becomes the themed chevron (drawn with two theme-colored
+   gradients — the color follows the theme without a hardcoded SVG tint). */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px;
+  background-color: var(--surface);
+  background-image: linear-gradient(45deg, transparent 50%, var(--textMuted) 50%), linear-gradient(135deg, var(--textMuted) 50%, transparent 50%);
+  background-position: calc(100% - 16px) 55%, calc(100% - 11px) 55%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+/* The opened list follows the theme surface (Chromium paints the option rows from these). */
+select option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+/* THE RANGE: the native track and thumb become the themed pill and knob (the webkit and
+   gecko engines each need their own pseudo-elements). */
+input[type="range"] {
+  appearance: none;
+  -webkit-appearance: none;
+  height: 20px;
+  background: transparent;
+  cursor: pointer;
+  accent-color: var(--accent);
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -5.5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+input[type="range"]::-moz-range-track {
+  height: 5px;
+  border-radius: 3px;
+  background: var(--border);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+  border: 2px solid var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* THE COLOR SWATCH: the native color input becomes a framed themed swatch (the OS value
+   chip with its own bevel and border is replaced by the suite's swatch shape). */
+input[type="color"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 44px;
+  height: 30px;
+  min-width: 44px;
+  padding: 3px;
+  border: 1px solid var(--borderStrong);
+  border-radius: 8px;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: none;
+  border-radius: 5px;
+}
+
+input[type="color"]::-moz-color-swatch {
+  border: none;
+  border-radius: 5px;
+}
+
+/* THE DATE AND DATETIME FIELDS: the calendar glyph is a black OS icon on dark themes (it
+   disappears into the dark surfaces); the dark themes invert it so the affordance stays
+   visible. The light themes keep the native glyph. */
+[data-theme="ModernDark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="ModernDark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+[data-theme="Cyberpunk"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="Cyberpunk"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+[data-theme="Matrix"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="Matrix"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+[data-theme="SolarizedDark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="SolarizedDark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+[data-theme="Monokai"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="Monokai"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+[data-theme="GitHubDark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="GitHubDark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+[data-theme="HighContrastDark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="HighContrastDark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator,
+[data-theme="OledBlack"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-theme="OledBlack"] input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(1) brightness(1.6);
+}
+
+/* The number spinner gets the same dark-theme inversion. */
+[data-theme="ModernDark"] input[type="number"]::-webkit-inner-spin-button,
+[data-theme="Cyberpunk"] input[type="number"]::-webkit-inner-spin-button,
+[data-theme="Matrix"] input[type="number"]::-webkit-inner-spin-button,
+[data-theme="SolarizedDark"] input[type="number"]::-webkit-inner-spin-button,
+[data-theme="Monokai"] input[type="number"]::-webkit-inner-spin-button,
+[data-theme="GitHubDark"] input[type="number"]::-webkit-inner-spin-button,
+[data-theme="HighContrastDark"] input[type="number"]::-webkit-inner-spin-button,
+[data-theme="OledBlack"] input[type="number"]::-webkit-inner-spin-button {
+  filter: invert(1) brightness(1.6);
+}
+
+/* THE FOCUS AND A11Y INTERACTIONS: every restyled control carries the shared focus ring,
+   the large-target mode grows the small controls proportionally, and the high-contrast
+   mode strengthens the borders and the check strokes. */
+input[type="checkbox"]:not(.SettingToggle):focus-visible,
+input[type="radio"]:focus-visible,
+input[type="range"]:focus-visible,
+input[type="color"]:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+[data-largetargets="1"] input[type="checkbox"]:not(.SettingToggle) {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+}
+
+[data-largetargets="1"] input[type="checkbox"]:not(.SettingToggle):checked::after {
+  left: 6px;
+  top: 2px;
+  width: 7px;
+  height: 12px;
+  border-width: 0 3px 3px 0;
+}
+
+[data-largetargets="1"] input[type="radio"] {
+  width: 26px;
+  height: 26px;
+  min-width: 26px;
+}
+
+[data-largetargets="1"] input[type="radio"]:checked::after {
+  width: 12px;
+  height: 12px;
+}
+
+[data-largetargets="1"] input[type="color"] {
+  width: 54px;
+  height: 38px;
+  min-width: 54px;
+}
+
+[data-largetargets="1"] input[type="range"] {
+  height: 30px;
+}
+
+[data-highcontrast="1"] input[type="checkbox"]:not(.SettingToggle) {
+  border-color: var(--text);
+}
+
+[data-highcontrast="1"] input[type="checkbox"]:not(.SettingToggle):checked::after {
+  border-width: 0 3px 3px 0;
+}
+
+[data-highcontrast="1"] input[type="radio"] {
+  border-color: var(--text);
+}
+
+[data-highcontrast="1"] select {
+  border-color: var(--text);
+}
+
+/* The reduced-motion switch freezes the restyled transitions with every other animation. */
+html[data-reducemotion="1"] input[type="checkbox"]:not(.SettingToggle),
+html[data-reducemotion="1"] input[type="radio"] {
+  transition-duration: 0.001s;
+}
+
+/* Enhanced focus indicators switch. */
+[data-enhancedfocus="1"] :focus-visible {
+  outline: 3px solid var(--focusRing);
+  outline-offset: 2px;
+}
+
+/* The reduce-motion switch: animations and transitions off everywhere (infinite decorative
+   loops also stop iterating so the compositor never churns at 1000 fps). The OS-level media
+   query gets its own mirror below, so a reduced-motion OS with no explicit choice is honored
+   even before Boot.js maps it to the attribute. */
+[data-reducemotion="1"] *,
+[data-reducemotion="1"] *::before,
+[data-reducemotion="1"] *::after,
+html[data-reducemotion="1"] {
+  animation-duration: 0.001s !important;
+  animation-delay: 0s !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001s !important;
+}
+
+/* The styled tooltip layer (rendered from data-tooltip; the native title attribute is never set by
+   the suite, so the settings switch really controls every hint). Keyboard focus shows it too. */
+[data-tooltips="1"] [data-tooltip] {
+  position: relative;
+}
+
+[data-tooltips="1"] [data-tooltip]::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--text);
+  color: var(--surface);
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: calc(11.5px * var(--textScaleFactor, 1));
+  line-height: 1.4;
+  white-space: normal;
+  width: max-content;
+  max-width: min(300px, 60vw);
+  overflow-wrap: break-word;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease 220ms;
+  z-index: 9200;
+}
+
+[data-tooltips="1"] [data-tooltip]:hover::after,
+[data-tooltips="1"] [data-tooltip]:focus-visible::after {
+  opacity: 1;
+}
+
+/* The near-top edge flip: triggers close to the viewport top render the bubble BELOW so it never
+   clips behind the viewport top (the JS layer sets data-tooltip-below from the live geometry). */
+[data-tooltips="1"] [data-tooltip][data-tooltip-below="1"]::after {
+  bottom: auto;
+  top: calc(100% + 8px);
+}
+
+/* The right-edge side flip: carriers near the viewport's right edge anchor the bubble to their
+   own right edge (the JS layer sets data-tooltip-right) instead of clipping it at the edge. */
+[data-tooltips="1"] [data-tooltip][data-tooltip-right="1"]::after {
+  left: auto;
+  right: 0;
+  transform: none;
+}
+
+/* The shared focus ring baseline. */
+:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+/* ============================================================
+   THE DESKTOP LAYER
+   ============================================================ */
+
+#DesktopLayer {
+  position: fixed;
+  inset: 0 0 44px 0;
+  background:
+    linear-gradient(160deg, var(--canvasTop) 0%, var(--canvasBottom) 100%);
+  overflow: hidden;
+}
+
+#DesktopLayer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--wallpaperGrid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--wallpaperGrid) 1px, transparent 1px);
+  background-size: 44px 44px;
+  pointer-events: none;
+}
+
+/* The ambient depth layer: two soft accent-tinted auras behind the grid give the canvas a
+   dimension the flat gradient never had - present in every theme through its own tokens,
+   and switched off under high contrast (it is decoration, never information). */
+#DesktopLayer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(680px 440px at 14% 6%, color-mix(in srgb, var(--accent) 8%, transparent), transparent 70%),
+    radial-gradient(560px 400px at 88% 92%, color-mix(in srgb, var(--accentContrast) 7%, transparent), transparent 72%),
+    radial-gradient(460px 320px at 72% 16%, color-mix(in srgb, var(--borderStrong) 9%, transparent), transparent 70%);
+  pointer-events: none;
+}
+
+/* High contrast drops the ambient layer (decoration, never information). */
+html[data-highcontrast="1"] #DesktopLayer::after {
+  display: none;
+}
+
+/* The drop hint overlay while files hover the desktop. While the pointer is over an app window the
+   big message hides (the window's own drop zone highlights there) so the hint never reads as a
+   leftover "still dragging" ghost. */
+#DesktopLayer.DesktopDropActive::after {
+  content: "Drop files to open them";
+  position: absolute;
+  inset: 12px;
+  border: 3px dashed var(--accent);
+  border-radius: 18px;
+  background: var(--accentSoft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 600;
+  z-index: 4500;
+  pointer-events: none;
+}
+
+#DesktopLayer.DesktopDropActive.DesktopDropOverWindow::after {
+  display: none;
+}
+
+/* ============================================================
+   FLOATING WINDOWS
+   ============================================================ */
+
+.FloatWindow {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  min-width: 420px;
+  min-height: 320px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  opacity: 0.94;
+  transition: opacity 160ms ease, box-shadow 160ms ease, left 180ms ease, top 180ms ease, width 180ms ease, height 180ms ease;
+  animation: WindowOpen 200ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+
+.FloatWindow.WindowFocused {
+  opacity: 1;
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--borderStrong));
+  box-shadow: var(--shadow), 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.FloatWindow.WindowDragging,
+.FloatWindow.WindowResizing {
+  transition: none;
+}
+
+.FloatWindow.WindowMaximized {
+  left: 10px !important;
+  top: 10px !important;
+  width: calc(100vw - 20px) !important;
+  /* The dock band (published by Core/Dock.js) keeps a bottom-hugging dock's strip clear of the
+     maximized content — the bottom action row used to land under the dock. */
+  height: calc(100vh - 64px - var(--floatam-dock-band, 0px)) !important;
+  border-radius: 16px;
+}
+
+/* The maximized window inside the desktop shell clears the title bar and the floating footer
+   (the shell-mode block near the end of the file owns the final geometry). */
+
+.FloatWindow.WindowNoTransition {
+  transition: none !important;
+}
+
+.FloatWindow.WindowClosing {
+  animation: WindowClose 170ms ease both;
+}
+
+.FloatWindow.WindowMinimized {
+  display: none;
+}
+
+/* The minimize exit animation (JS plays this first, then hides the window). */
+.FloatWindow.WindowMinimizing {
+  pointer-events: none;
+  animation: WindowMinimize 160ms ease both;
+}
+
+@keyframes WindowMinimize {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.82) translateY(26px); }
+}
+
+.FloatWindow.WindowFlash {
+  animation: WindowFlash 700ms ease 2;
+}
+
+@keyframes WindowOpen {
+  from { opacity: 0; transform: scale(0.94) translateY(12px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes WindowClose {
+  from { opacity: 1; transform: scale(1); }
+  to { opacity: 0; transform: scale(0.94) translateY(8px); }
+}
+
+@keyframes WindowFlash {
+  0%, 100% { box-shadow: var(--shadow); }
+  40% { box-shadow: var(--shadow), 0 0 0 4px var(--focusRing); }
+}
+
+.WindowTitleBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 8px 12px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 92%, var(--surfaceSoft)) 0%, var(--surfaceSoft) 100%);
+  border-bottom: 1px solid var(--border);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  flex: 0 0 auto;
+}
+
+/* The focused window's title bar picks up the accent wash so the active window reads at a glance. */
+.FloatWindow.WindowFocused .WindowTitleBar {
+  background: linear-gradient(180deg, color-mix(in srgb, var(--surface) 86%, var(--accentSoft)) 0%, var(--surfaceSoft) 100%);
+  border-bottom-color: color-mix(in srgb, var(--accent) 36%, var(--border));
+}
+
+.WindowTitleBar:active {
+  cursor: grabbing;
+}
+
+.WindowTitleIcon {
+  display: inline-flex;
+  color: var(--accent);
+}
+
+.WindowTitleText {
+  font-weight: 650;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.WindowMenuSlot {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  min-width: 0;
+  overflow: visible;
+}
+
+.WindowControls {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.WindowButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 26px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--textMuted);
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease, transform 120ms ease;
+}
+
+.WindowButton:hover {
+  background: var(--accentSoft);
+  border-color: var(--accentSoft);
+  color: var(--text);
+}
+
+.WindowButton:active {
+  transform: scale(0.92);
+}
+
+.WindowButtonClose:hover {
+  background: var(--dangerSoft);
+  border-color: var(--dangerSoft);
+  color: var(--danger);
+}
+
+.WindowContent {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* Scroll stays inside the pane: a wheel at the pane's end never chains to the desktop behind. */
+  overscroll-behavior: contain;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.WindowResizeHandle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  cursor: nwse-resize;
+  touch-action: none;
+  background: linear-gradient(135deg, transparent 50%, var(--borderStrong) 50%);
+  border-bottom-right-radius: 14px;
+}
+
+/* The resize handle states its keyboard focus like every other control. */
+.WindowResizeHandle:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: -2px;
+}
+
+/* The maximize button states its pressed state like the footer toggles do. */
+.WindowButton[aria-pressed="true"] {
+  background: var(--accentSoft);
+  color: var(--accent);
+}
+
+/* ============================================================
+   THE MENU SYSTEM — bars, panels, items, submenus, tooltips
+   ============================================================ */
+
+.MenuBar {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.MenuTrigger {
+  border: none;
+  background: transparent;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-size: 12.5px;
+  color: var(--textMuted);
+  transition: background 120ms ease, color 120ms ease;
+  white-space: nowrap;
+}
+
+.MenuTrigger:hover,
+.MenuTrigger:focus-visible {
+  background: var(--accentSoft);
+  color: var(--text);
+}
+
+.MenuTriggerOpen {
+  background: var(--accentSoft);
+  color: var(--text);
+}
+
+.MenuPanel {
+  position: fixed;
+  min-width: min(230px, calc(100vw - 16px));
+  max-width: 330px;
+  max-height: 70vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* A menu wheel never chains to the page behind it. */
+  overscroll-behavior: contain;
+  padding: 6px;
+  background: var(--surfaceRaised);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  z-index: 9000;
+  animation: MenuPanelIn 150ms cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+
+.MenuPanel.MenuPanelClosing {
+  animation: MenuPanelOut 130ms ease both;
+}
+
+@keyframes MenuPanelIn {
+  from { opacity: 0; transform: translateY(-7px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes MenuPanelOut {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-5px); }
+}
+
+.MenuItem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 7px 10px;
+  border: none;
+  background: transparent;
+  border-radius: 8px;
+  font-size: 12.5px;
+  text-align: left;
+  color: var(--text);
+  animation: MenuItemIn 210ms cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+  transition: background 110ms ease;
+}
+
+.MenuItem:hover:not(.MenuItemDisabled),
+.MenuItem:focus-visible {
+  background: var(--accentSoft);
+}
+
+.MenuItemDisabled {
+  color: var(--textMuted);
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.MenuItemDanger {
+  color: var(--danger);
+}
+
+.MenuItemDanger:hover:not(.MenuItemDisabled) {
+  background: var(--dangerSoft);
+}
+
+@keyframes MenuItemIn {
+  from { opacity: 0; transform: translateX(-9px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.MenuItemCheck {
+  display: inline-flex;
+  width: 16px;
+  color: var(--accent);
+}
+
+.MenuItemIcon {
+  display: inline-flex;
+  color: var(--textMuted);
+}
+
+.MenuItem:hover .MenuItemIcon {
+  color: var(--accent);
+}
+
+.MenuItemLabel {
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.MenuItemShortcut {
+  font-size: 11px;
+  color: var(--textMuted);
+  opacity: 0.8;
+}
+
+.MenuItemExpander {
+  display: inline-flex;
+  color: var(--textMuted);
+}
+
+.MenuSeparator {
+  height: 1px;
+  margin: 5px 8px;
+  background: var(--border);
+}
+
+.MenuHeader {
+  padding: 6px 10px 3px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--textMuted);
+}
+
+.SubMenuPanel {
+  z-index: 9100;
+}
+
+/* ============================================================
+   THE DOCK — floating launcher with the hover fan
+   ============================================================ */
+
+.Dock {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 10px;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  /* The dock can never outgrow its glass layer (chips used to stretch it past the edge); the
+     percentage resolves against the containing layer, so the shell's inset is respected too. */
+  max-width: calc(100% - 16px);
+  z-index: 5000;
+  /* Only the grip handle offers the drag affordance; the orb row stays a plain launcher. */
+  touch-action: none;
+}
+
+/* The dock stops offering its grab cursor while a window drag is not the point (buttons, chips). */
+.Dock button {
+  cursor: pointer;
+}
+
+/* While dragging: stills the orb transforms and the blur so the dock tracks the pointer exactly. */
+.Dock.DockDragging {
+  backdrop-filter: none;
+  box-shadow: var(--shadowSmall);
+}
+
+.Dock.DockDragging .DockOrb {
+  transition: none;
+  transform: none;
+}
+
+.Dock.DockDragging .DockGrip {
+  cursor: grabbing;
+}
+
+/* The remodeled dock grip: a real handle — a raised pill with the dot grid, its own hover and
+   keyboard-focus states, so "drag me" reads at a glance instead of a bare icon. */
+.DockGrip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 44px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: linear-gradient(180deg, var(--surfaceRaised), var(--surfaceSoft));
+  color: var(--textMuted);
+  cursor: grab;
+  touch-action: none;
+  transition: background 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.DockGrip:hover {
+  background: var(--accentSoft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.DockGrip:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+.DockGrip:active {
+  cursor: grabbing;
+  transform: scale(0.93);
+}
+
+.DockOrb {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid transparent;
+  border-radius: 13px;
+  background: var(--surfaceSoft);
+  color: var(--text);
+  transition: transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.4), background 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.DockOrb:hover {
+  transform: translateY(-5px) scale(1.12);
+  background: var(--accentSoft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.DockOrb:active {
+  transform: translateY(-1px) scale(1.02);
+}
+
+.DockDivider {
+  width: 1px;
+  height: 34px;
+  background: var(--border);
+}
+
+.DockChipsLane {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  /* Minimized-window chips wrap instead of stretching the dock off screen. */
+  flex-wrap: wrap;
+  max-width: min(40vw, 420px);
+}
+
+.DockChipsLane:empty {
+  display: none;
+}
+
+/* The remodeled minimized chip: a raised mini-card with an accent bar, so a parked window reads
+   as a thing you bring back — not a stray label. */
+.DockChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: linear-gradient(180deg, var(--surfaceRaised), var(--surfaceSoft));
+  color: var(--text);
+  font-size: 11.5px;
+  /* A very long window title truncates instead of stretching the dock. */
+  max-width: 180px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: var(--shadowSmall);
+  animation: MenuItemIn 200ms ease both;
+  transition: border-color 130ms ease, background 130ms ease, color 130ms ease, transform 130ms ease;
+}
+
+.DockChip::before {
+  content: "";
+  flex: 0 0 auto;
+  width: 3px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0.75;
+}
+
+.DockChip:hover {
+  background: var(--accentSoft);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* The hover fan panel and its cascading items. */
+.DockFan {
+  min-width: 280px;
+  max-width: 420px;
+}
+
+.DockFanHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--textMuted);
+}
+
+.DockFanGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+}
+
+.DockFanItem {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 10px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12.5px;
+  text-align: left;
+  animation: FanItemIn 260ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.DockFanItem:hover {
+  background: var(--accentSoft);
+  border-color: var(--accent);
+}
+
+.DockFanItem:hover .DockFanIcon {
+  color: var(--accent);
+}
+
+.DockFanIcon {
+  display: inline-flex;
+  color: var(--textMuted);
+  transition: color 120ms ease, transform 200ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+.DockFanItem:hover .DockFanIcon {
+  transform: scale(1.18) rotate(-4deg);
+}
+
+.DockFanLabel {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes FanItemIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.88); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ============================================================
+   THE COMMAND PALETTE
+   ============================================================ */
+
+.PaletteOverlay {
+  position: fixed;
+  inset: 0;
+  background: var(--canvasTop);
+  background: color-mix(in srgb, var(--canvasTop) 55%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 12vh;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+  /* Above the settings dialog (9500) so Ctrl+K works over it; below the confirm dialog (9600)
+     and the toasts (9900) — a prompt is more urgent than the palette. */
+  z-index: 9550;
+}
+
+.PaletteOverlay.PaletteVisible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.PaletteBox {
+  width: min(620px, calc(100vw - 32px));
+  max-height: 64vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surfaceRaised);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transform: translateY(-8px) scale(0.985);
+  transition: transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.PaletteOverlay.PaletteVisible .PaletteBox {
+  transform: translateY(0) scale(1);
+}
+
+.PaletteSearchRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--textMuted);
+}
+
+.PaletteInput {
+  flex: 1;
+  border: none;
+  background: transparent;
+  font-size: 15px;
+  outline: none;
+}
+
+.PaletteInput:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+/* The highlighted row of the palette listbox (aria-selected follows the keyboard). */
+.PaletteRowActive {
+  background: var(--accentSoft);
+  border-color: var(--accent);
+}
+
+.PaletteResults {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+
+.PaletteGroupHeader {
+  padding: 8px 10px 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--textMuted);
+}
+
+.PaletteRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font-size: 13px;
+  text-align: left;
+  animation: MenuItemIn 180ms ease both;
+}
+
+.PaletteRow:hover,
+.PaletteRow:focus-visible {
+  background: var(--accentSoft);
+}
+
+.PaletteRowLabel {
+  flex: 1;
+  /* A long command label shrinks and truncates instead of h-scrolling the results pane. */
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.PaletteRowShortcut {
+  font-size: 11px;
+  color: var(--textMuted);
+}
+
+.PaletteEmpty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 34px 20px;
+  color: var(--textMuted);
+  text-align: center;
+}
+
+/* ============================================================
+   THE SETTINGS DIALOG
+   ============================================================ */
+
+.SettingsOverlay {
+  position: fixed;
+  inset: 0;
+  background: var(--canvasTop);
+  background: color-mix(in srgb, var(--canvasTop) 55%, transparent);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 26px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease;
+  z-index: 9500;
+}
+
+.SettingsOverlay.SettingsVisible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.SettingsBox {
+  width: min(1060px, 100%);
+  height: min(680px, 100%);
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  transform: translateY(8px) scale(0.985);
+  transition: transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.SettingsOverlay.SettingsVisible .SettingsBox {
+  transform: translateY(0) scale(1);
+}
+
+.SettingsHeader {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+}
+
+.SettingsHeader h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.SettingsSearch {
+  margin-left: auto;
+  width: min(300px, 44%);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surfaceSoft);
+  outline: none;
+}
+
+.SettingsSearch:focus {
+  border-color: var(--accent);
+}
+
+/* The suppressed outlines never leave keyboard users ringless. */
+.SettingsSearch:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+.SettingsBody {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.SettingsRail {
+  width: 210px;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 12px 10px;
+  border-right: 1px solid var(--border);
+  background: var(--surfaceSoft);
+  /* The rail scrolls vertically only when it must; the horizontal axis is clamped away. */
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+
+.SettingsRailButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: none;
+  border-left: 3px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--textMuted);
+  font-size: 13px;
+  text-align: left;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.SettingsRailButton:hover {
+  background: var(--accentSoft);
+  color: var(--text);
+}
+
+.SettingsRailActive {
+  border-left-color: var(--accent);
+  background: var(--accentSoft);
+  color: var(--text);
+  font-weight: 650;
+}
+
+.SettingsContent {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.SettingRow {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  /* Rows wrap instead of h-scrolling the settings pane (narrow widths, text scale 115–130%). */
+  flex-wrap: wrap;
+  padding: 13px 12px;
+  border-radius: 11px;
+  transition: background 140ms ease;
+}
+
+.SettingRow:hover {
+  background: var(--surfaceSoft);
+}
+
+.SettingRowRing {
+  animation: SettingRowRing 2s ease;
+}
+
+@keyframes SettingRowRing {
+  0% { box-shadow: 0 0 0 0 var(--focusRing); background: var(--accentSoft); }
+  70% { box-shadow: 0 0 0 6px transparent; background: var(--accentSoft); }
+  100% { box-shadow: 0 0 0 0 transparent; background: transparent; }
+}
+
+.SettingRowText {
+  flex: 1;
+  min-width: 0;
+}
+
+.SettingRowLabel {
+  display: block;
+  font-weight: 600;
+  font-size: 13.5px;
+}
+
+.SettingRowDescription {
+  display: block;
+  color: var(--textMuted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.SettingRowControl {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  /* Controls shrink into a wrapped row instead of overflowing it. */
+  min-width: 0;
+  max-width: 100%;
+  flex-wrap: wrap;
+}
+
+.SettingToggle {
+  appearance: none;
+  width: 42px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--border);
+  position: relative;
+  cursor: pointer;
+  transition: background 160ms ease;
+  flex: 0 0 auto;
+}
+
+.SettingToggle::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+  transition: left 180ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+.SettingToggle:checked {
+  background: var(--accent);
+}
+
+.SettingToggle:checked::after {
+  left: 21px;
+}
+
+.SettingRange {
+  width: 190px;
+  accent-color: var(--accent);
+}
+
+.SettingSelect {
+  padding: 8px 32px 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background-color: var(--surfaceSoft);
+  outline: none;
+  max-width: 280px;
+}
+
+.SettingSelect:focus {
+  border-color: var(--accent);
+}
+
+.SettingSelect:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+.ThemeGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 10px;
+}
+
+.ThemeSwatch {
+  position: relative;
+  height: 54px;
+  border: 2px solid var(--border);
+  border-radius: 11px;
+  overflow: hidden;
+  transition: transform 160ms ease, border-color 140ms ease;
+}
+
+.ThemeSwatch:hover {
+  transform: translateY(-2px) scale(1.03);
+}
+
+.ThemeSwatchActive {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accentSoft);
+}
+
+.ThemeSwatchBand {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 34px;
+  left: -6px;
+  transform: skewX(-9deg);
+}
+
+.SettingsFooter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--surfaceSoft);
+}
+
+.SettingsFooter .ActionButton:last-child {
+  margin-left: auto;
+}
+
+.AboutCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  padding: 26px 18px;
+}
+
+.AboutCardWindow {
+  justify-content: center;
+  flex: 1;
+}
+
+/* The About window's identity row: the logo beside the name, tagline and version line. */
+.AboutIdentity {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  text-align: left;
+  width: 100%;
+}
+
+/* The text column next to the logo. */
+.AboutIdentityText {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  text-align: left;
+}
+
+/* The version line: the technical identity in one muted row. */
+.AboutVersionLine {
+  color: var(--textMuted);
+  font-size: 12px;
+}
+
+/* The link row: anchors styled as compact buttons (real anchors so the OS browser owns them). */
+.AboutLinkRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* One link button. */
+.AboutLinkButton {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid var(--borderStrong);
+  border-radius: 10px;
+  background: var(--surfaceSoft);
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 130ms ease, border-color 130ms ease, color 130ms ease, transform 130ms ease;
+}
+
+/* The hover: the accent border and lift. */
+.AboutLinkButton:hover {
+  background: var(--accentSoft);
+  border-color: var(--accent);
+  color: var(--accent);
+  transform: translateY(-1px);
+}
+
+/* The author profile block: left-aligned lists, the reading shape. */
+.AboutProfile {
+  width: 100%;
+  text-align: left;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+
+/* The profile lists stay compact. */
+.AboutProfile ul {
+  margin: 6px 0 10px 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  color: var(--textMuted);
+  font-size: 12.5px;
+}
+
+/* The support row: the QR beside the honest wording. */
+.AboutSupportRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  border-top: 1px solid var(--border);
+  padding-top: 12px;
+}
+
+/* The support QR keeps its crisp pixel edges. */
+.AboutSupportRow img {
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: #ffffff;
+  padding: 5px;
+}
+
+/* The support text sits beside the code. */
+.AboutSupportRow p {
+  text-align: left;
+  max-width: 320px;
+}
+
+.AboutCard h2 {
+  margin: 6px 0 0;
+}
+
+.AboutCard p {
+  margin: 0;
+  color: var(--textMuted);
+  max-width: 460px;
+}
+
+/* ============================================================
+   BUTTONS AND SHARED CONTROLS
+   ============================================================ */
+
+.ActionButton {
+  padding: 9px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surfaceSoft);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 130ms ease, border-color 130ms ease, transform 130ms ease;
+}
+
+.ActionButton:hover {
+  border-color: var(--accent);
+  background: var(--accentSoft);
+}
+
+.ActionButton:active {
+  transform: scale(0.97);
+}
+
+.ActionButtonPrimary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accentText);
+}
+
+.ActionButtonPrimary:hover {
+  background: var(--accentContrast);
+  border-color: var(--accentContrast);
+}
+
+.ActionButtonDanger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.ActionButtonDanger:hover {
+  background: var(--dangerSoft);
+}
+
+.MiniButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 11px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surfaceSoft);
+  color: var(--text);
+  font-size: 12px;
+  transition: background 120ms ease, border-color 120ms ease;
+}
+
+.MiniButton:hover {
+  border-color: var(--accent);
+  background: var(--accentSoft);
+}
+
+.MiniButtonActive {
+  border-color: var(--accent);
+  background: var(--accentSoft);
+  color: var(--accent);
+}
+
+.StatusChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surfaceSoft);
+  color: var(--textMuted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  /* A chip truncates instead of stretching the footer past the viewport. */
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.HiddenFileInput {
+  position: absolute;
+  /* Off-screen instead of a 1px in-view box: a stray focus ring never flashes at an
+     arbitrary screen position while the keyboard reaches the hidden input. */
+  top: 0;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+}
+
+/* ============================================================
+   APP COMPONENTS — trays, grids, editors, outputs
+   ============================================================ */
+
+.AppSection {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.DropZone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 2px dashed var(--borderStrong);
+  border-radius: 12px;
+  background: var(--surfaceSoft);
+  color: var(--textMuted);
+  cursor: pointer;
+  transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.DropZone:hover,
+.DropZone:focus-visible,
+.DropZone.DropZoneActive {
+  border-color: var(--accent);
+  background: var(--accentSoft);
+  color: var(--accent);
+}
+
+.FileChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.FileChips:empty {
+  display: none;
+}
+
+.FileChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 8px 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--surfaceSoft);
+  font-size: 12px;
+  animation: MenuItemIn 190ms ease both;
+}
+
+.FileChipInPlace {
+  border-color: var(--accent);
+}
+
+.FileChip small {
+  color: var(--textMuted);
+}
+
+.FileChipRemove {
+  display: inline-flex;
+  border: none;
+  background: transparent;
+  color: var(--textMuted);
+  padding: 2px;
+  border-radius: 6px;
+}
+
+.FileChipRemove:hover {
+  color: var(--danger);
+  background: var(--dangerSoft);
+}
+
+.ToolGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(158px, 1fr));
+  gap: 10px;
+}
+
+.ToolCard {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surfaceSoft);
+  color: var(--text);
+  text-align: left;
+  transition: border-color 130ms ease, background 130ms ease, transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+
+.ToolCard:hover {
+  border-color: var(--accent);
+  background: var(--accentSoft);
+  transform: translateY(-3px);
+}
+
+.ToolCardIcon {
+  display: inline-flex;
+  padding: 7px;
+  border-radius: 9px;
+  background: var(--accentSoft);
+  color: var(--accent);
+  transition: transform 180ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+
+.ToolCard:hover .ToolCardIcon {
+  transform: scale(1.12) rotate(-5deg);
+}
+
+.ToolCardLabel {
+  font-weight: 650;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.ToolCardHint {
+  color: var(--textMuted);
+  font-size: 10.5px;
+  line-height: 1.35;
+}
+
+.ToolCardFlash {
+  animation: ToolCardFlash 1.5s ease;
+}
+
+@keyframes ToolCardFlash {
+  0%, 100% { box-shadow: none; }
+  25%, 65% { box-shadow: 0 0 0 4px var(--focusRing); border-color: var(--accent); }
+}
+
+.TextEditor {
+  min-height: 150px;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surfaceSoft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  outline: none;
+  flex: 1 1 auto;
+}
+
+.TextEditor:focus {
+  border-color: var(--accent);
+}
+
+.TextEditor:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+.FindBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surfaceSoft);
+  animation: MenuPanelIn 160ms ease both;
+}
+
+.FindInput {
+  flex: 1;
+  min-width: 140px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--surface);
+  outline: none;
+}
+
+/* A select wearing the find-input shape keeps room for the themed chevron. */
+select.FindInput {
+  padding-right: 32px;
+}
+
+/* The text areas (the diff sides, the Markdown source, the developer tools' editors): the class
+   existed in the apps but never in the stylesheet, so every one of them rendered with the raw
+   browser default (the gray OS border and the 2px padding) instead of the suite's input design.
+   The shape mirrors the find-input contract: the themed surface and border, the shared padding
+   and radius, the focus treatment, and a vertical-only resize grip (a horizontal grip next to a
+   sibling editor fights the row layout). */
+.FindArea {
+  display: block;
+  width: 100%;
+  min-height: 120px;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--text);
+  outline: none;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+.FindArea:focus {
+  border-color: var(--accent);
+}
+
+.FindArea:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+.FindArea::placeholder {
+  color: var(--textMuted);
+}
+
+/* The large-target mode lifts the minimum interaction size without distorting the area. */
+[data-largetargets="1"] .FindArea {
+  min-height: 150px;
+}
+
+/* The high-contrast mode strengthens the border. */
+[data-highcontrast="1"] .FindArea {
+  border-color: var(--text);
+}
+
+.FindInput:focus {
+  border-color: var(--accent);
+}
+
+.FindInput:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+/* The design-system number field (Core/Utils.js CreateNumberField): the native number spinner
+   never paints (platform chrome, invisible in half the themes); the suite owns the affordance. */
+.NumberField {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  overflow: hidden;
+  flex: 0 0 auto;
+  transition: border-color 130ms ease;
+}
+
+.NumberField:focus-within {
+  border-color: var(--accent);
+}
+
+.NumberField .NumberFieldInput.FindInput {
+  border: none;
+  border-radius: 0;
+  flex: 0 0 auto;
+  min-width: 0;
+  text-align: center;
+  padding: 7px 4px;
+}
+
+.NumberField .NumberFieldInput.FindInput:focus {
+  border-color: transparent;
+  outline: 2px solid var(--focusRing);
+  outline-offset: -2px;
+}
+
+.NumberFieldStep {
+  flex: 0 0 auto;
+  width: 26px;
+  border: none;
+  background: transparent;
+  color: var(--textMuted);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+
+.NumberFieldStep:hover {
+  background: var(--accentSoft);
+  color: var(--accentContrast);
+}
+
+.NumberFieldStep:active {
+  background: var(--accentSoft);
+  transform: translateY(1px);
+}
+
+.NumberFieldStep:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: -2px;
+}
+
+[data-largetargets="1"] .NumberFieldStep {
+  width: 36px;
+}
+
+/* The design-system color picker popover (Apps/ColorApp.js): the suite's own visual picker
+   replaces the native <input type="color"> chrome entirely — themed panel, themed controls. */
+.ColorSwatchButton {
+  flex: 0 0 auto;
+  padding: 0;
+  border: 1px solid var(--borderStrong);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: border-color 130ms ease, transform 130ms ease;
+}
+
+.ColorSwatchButton:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.ColorSwatchButton:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 2px;
+}
+
+.ColorPopover {
+  position: absolute;
+  z-index: 40;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--borderStrong);
+  border-radius: 14px;
+  background: var(--surfaceRaised);
+  box-shadow: var(--shadow);
+  animation: PopoverIn 140ms ease-out;
+}
+
+.ColorPopover canvas {
+  border-radius: 8px;
+  cursor: crosshair;
+  display: block;
+}
+
+.ColorPopover canvas:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 2px;
+}
+
+.ColorPopoverReadout {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text);
+  letter-spacing: 0.3px;
+  white-space: pre;
+  text-align: center;
+}
+
+/* The tool page sections inside the tabbed app windows (Apps/DevKitApp.js and the newer labs):
+   one page per tool, its blurb, its controls and its result block, spaced consistently. */
+.ToolSection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.ToolBlurb {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--textMuted);
+  max-width: 720px;
+}
+
+@keyframes PopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.FindCase {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--textMuted);
+  white-space: nowrap;
+}
+
+.OptionRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surfaceSoft);
+  font-size: 12.5px;
+}
+
+.OptionReadout {
+  color: var(--textMuted);
+  min-width: 38px;
+}
+
+.NumberInput {
+  width: 88px;
+  padding: 7px 9px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  outline: none;
+}
+
+.NumberInput:focus {
+  border-color: var(--accent);
+}
+
+.NumberInput:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+.OutputHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-weight: 650;
+  font-size: 12.5px;
+}
+
+.OutputActions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.OutputArea {
+  margin: 0;
+  min-height: 76px;
+  max-height: 220px;
+  overflow-y: auto;
+  /* Zero horizontal scrollbars inside the app UIs: only the vertical axis ever scrolls. */
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surfaceSoft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: var(--text);
+}
+
+.OutputArea img,
+.OutputArea svg {
+  max-width: 100%;
+}
+
+.EmptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 26px 18px;
+  border: 2px dashed var(--border);
+  border-radius: 13px;
+  color: var(--textMuted);
+  text-align: center;
+}
+
+.EmptyState h3 {
+  margin: 0;
+  color: var(--text);
+  font-size: 14px;
+}
+
+.EmptyState p {
+  margin: 0;
+  font-size: 12px;
+  max-width: 380px;
+}
+
+.ImagePreview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 120px;
+  /* Never shrink below the content: a shrunken preview lets the empty state (and its Pick
+     button) visibly overflow the host and sit ON the controls row below it — the overlap the
+     Image Studio shipped with. The window content scrolls, so shrinking is never needed. */
+  flex: 0 0 auto;
+}
+
+.ImagePreviewCanvas {
+  max-width: 100%;
+  max-height: 260px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surfaceSoft);
+}
+
+.ImagePreviewCaption {
+  color: var(--textMuted);
+  font-size: 12px;
+}
+
+/* The progress card (the loading-state discipline). */
+.ProgressCard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 11px;
+  background: var(--accentSoft);
+  animation: MenuPanelIn 180ms ease both;
+  transition: opacity 200ms ease;
+}
+
+.ProgressCard.ProgressFading {
+  opacity: 0;
+}
+
+.ProgressCard.ProgressError {
+  border-color: var(--danger);
+  background: var(--dangerSoft);
+  color: var(--danger);
+}
+
+.ProgressLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ProgressTrack {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+}
+
+.ProgressFill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: var(--accent);
+  transition: width 180ms ease;
+}
+
+.ProgressIndeterminate .ProgressFill {
+  width: 34%;
+  animation: ProgressShimmer 1.05s ease-in-out infinite;
+}
+
+@keyframes ProgressShimmer {
+  0% { margin-left: -34%; }
+  100% { margin-left: 100%; }
+}
+
+/* (The retired skeleton rules were removed with their API; nothing here references IsLoading.) */
+
+/* ============================================================
+   TOASTS AND THE CONFIRM DIALOG
+   ============================================================ */
+
+.ToastStack {
+  position: fixed;
+  top: 14px;
+  right: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  z-index: 9900;
+  max-width: min(360px, calc(100vw - 28px));
+}
+
+.Toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surfaceRaised);
+  box-shadow: var(--shadowSmall);
+  opacity: 0;
+  transform: translateX(18px);
+  transition: opacity 200ms ease, transform 220ms cubic-bezier(0.2, 0.9, 0.3, 1.15);
+  overflow: hidden;
+}
+
+.ToastVisible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.ToastIcon {
+  display: inline-flex;
+  margin-top: 1px;
+  color: var(--accent);
+}
+
+.ToastSuccess .ToastIcon {
+  color: var(--success);
+}
+
+.ToastError .ToastIcon {
+  color: var(--danger);
+}
+
+.ToastText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ToastText strong {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.ToastText small {
+  color: var(--textMuted);
+  font-size: 11.5px;
+  overflow-wrap: anywhere;
+}
+
+.ToastDismiss {
+  display: inline-flex;
+  border: none;
+  background: transparent;
+  color: var(--textMuted);
+  padding: 3px;
+  border-radius: 6px;
+  margin-left: auto;
+}
+
+.ToastDismiss:hover {
+  color: var(--text);
+  background: var(--accentSoft);
+}
+
+.ConfirmOverlay {
+  position: fixed;
+  inset: 0;
+  background: var(--canvasTop);
+  background: color-mix(in srgb, var(--canvasTop) 62%, transparent);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+  z-index: 9600;
+}
+
+.ConfirmOverlay.ConfirmVisible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ConfirmBox {
+  width: min(430px, calc(100vw - 40px));
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.ConfirmBox h3 {
+  margin: 0 0 8px;
+}
+
+.ConfirmBox p {
+  margin: 0 0 18px;
+  color: var(--textMuted);
+  font-size: 13px;
+}
+
+.ConfirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  /* Wraps on the narrowest viewports instead of overflowing the box. */
+  flex-wrap: wrap;
+}
+
+/* ============================================================
+   THE STATUS FOOTER
+   ============================================================ */
+
+.StatusFooter {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid var(--border);
+  /* Many live chips can never push the action cluster off screen. */
+  overflow: hidden;
+  z-index: 5200;
+}
+
+.FooterCluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  /* Both side clusters shrink safely when the footer runs out of room. */
+  min-width: 0;
+}
+
+.FooterClusterCenter {
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.FooterBrand {
+  font-weight: 750;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--accent);
+}
+
+.FooterButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--textMuted);
+  font-size: 12px;
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+
+.FooterButton:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accentSoft);
+}
+
+/* ============================================================
+   THE WELCOME CARD
+   ============================================================ */
+
+.WelcomeCard {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 6px 4px;
+}
+
+.WelcomeCard h2 {
+  margin: 0;
+}
+
+.WelcomeCard p {
+  margin: 0;
+  color: var(--textMuted);
+}
+
+.WelcomeSteps {
+  margin: 4px 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: var(--text);
+  font-size: 13px;
+}
+
+.WelcomeActions {
+  display: flex;
+  gap: 9px;
+  margin-top: 6px;
+}
+
+/* The no-JavaScript fallback message (styled without inline styles for CSP). */
+.NoScriptMessage {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  font-family: system-ui, sans-serif;
+  background: var(--canvasTop);
+  color: var(--text);
+}
+
+/* ============================================================
+   THE DESKTOP SHELL SPLASH MODE — html[data-shell="desktop"]
+   Inside the Electron shell the window itself is transparent and
+   frameless (Boot.js sets the attribute before first paint when
+   the preload bridge exists): the desktop becomes a rounded glass
+   splash floating on the screen. The shell title bar (see below)
+   is the ONLY drag surface in the app — every other pixel of the
+   suite (the desktop, the dock, the menus, the dialogs, the fans)
+   receives its real mouse events, so right-click, tooltips, drag
+   and drop and every control work exactly like the web build.
+   The web build is untouched.
+   ============================================================ */
+
+/* The page background is the transparent window: nothing paints behind the glass. */
+html[data-shell="desktop"][data-shellmode="floating"] body {
+  background: transparent;
+}
+
+/* THE STANDARD FRAMED WINDOW — html[data-shell="desktop"][data-shellmode="standard"]
+   The default desktop shell: an ordinary framed application window (the native title bar drags,
+   maximizes and minimizes). The surface below mirrors the web build's canvas with a crisp
+   desktop-app edge instead of the transparent glass. */
+html[data-shell="desktop"][data-shellmode="standard"] #DesktopLayer {
+  inset: 10px 10px 54px 10px;
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  background:
+    linear-gradient(165deg,
+      var(--canvasTop) 0%,
+      var(--canvasBottom) 100%);
+  box-shadow: var(--shadowSmall);
+  animation: SplashShellIn 240ms ease-out;
+}
+
+/* The wallpaper grid follows the rounded corners here too. */
+html[data-shell="desktop"][data-shellmode="standard"] #DesktopLayer::before {
+  border-radius: inherit;
+}
+
+/* Maximized tool windows fit inside the framed surface above the footer strip. */
+html[data-shell="desktop"][data-shellmode="standard"] .FloatWindow.WindowMaximized {
+  top: 18px !important;
+  height: calc(100vh - 86px - var(--floatam-dock-band, 0px)) !important;
+}
+
+/* The footer rides the bottom edge of the framed window. */
+html[data-shell="desktop"][data-shellmode="standard"] .StatusFooter {
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadowSmall);
+}
+
+/* Toasts clear the framed surface's top edge. */
+html[data-shell="desktop"][data-shellmode="standard"] .ToastStack {
+  top: 22px;
+  right: 26px;
+}
+
+/* The desktop surface becomes the floating glass splash panel, stacked below the title bar. */
+html[data-shell="desktop"][data-shellmode="floating"] #DesktopLayer {
+  inset: 62px 10px 64px 10px;
+  border-radius: 22px;
+  border: 1px solid color-mix(in srgb, var(--borderStrong) 72%, transparent);
+  /* The glass tint follows the user's Splash transparency setting (Settings -> Appearance): the
+     --splashGlass custom property (Boot.js sets it pre-paint from the store; the settings dialog
+     previews it live; 0.78 is the classic default). The bottom stop stays six points more solid
+     for the depth gradient, capped at 100% by min() so the math can never go invalid. */
+  background:
+    linear-gradient(160deg,
+      color-mix(in srgb, var(--canvasTop) calc(var(--splashGlass, 0.78) * 100%), transparent) 0%,
+      color-mix(in srgb, var(--canvasBottom) min(100%, calc(var(--splashGlass, 0.78) * 100% + 6%)), transparent) 100%);
+  box-shadow: var(--shadow);
+  animation: SplashShellIn 320ms ease-out;
+}
+
+/* The wallpaper grid follows the rounded corners. */
+html[data-shell="desktop"][data-shellmode="floating"] #DesktopLayer::before {
+  border-radius: inherit;
+}
+
+/* Safety net: every direct body child except the desktop layer and the title bar opts out of any
+   drag region (menus, dialogs, toasts, the footer and every future overlay stay fully interactive). */
+html[data-shell="desktop"] body > *:not(#DesktopLayer):not(.ShellTitleBar) {
+  -webkit-app-region: no-drag;
+}
+
+/* The floating windows sit a touch more solid on the glass. */
+html[data-shell="desktop"][data-shellmode="floating"] .FloatWindow {
+  opacity: 0.97;
+}
+
+/* The focused window stays fully opaque inside the splash so the focused/unfocused distinction
+   (0.97 versus 0.94) keeps working above the shared splash rule. */
+html[data-shell="desktop"][data-shellmode="floating"] .FloatWindow.WindowFocused {
+  opacity: 1;
+}
+
+/* Maximized windows fit below the shell title bar and above the floating footer strip. */
+html[data-shell="desktop"][data-shellmode="floating"] .FloatWindow.WindowMaximized {
+  top: 62px !important;
+  height: calc(100vh - 126px - var(--floatam-dock-band, 0px)) !important;
+}
+
+/* The status footer becomes a floating glass strip inside the splash. */
+html[data-shell="desktop"][data-shellmode="floating"] .StatusFooter {
+  left: 10px;
+  right: 10px;
+  bottom: 10px;
+  border: 1px solid color-mix(in srgb, var(--borderStrong) 60%, transparent);
+  border-radius: 16px;
+  box-shadow: var(--shadowSmall);
+}
+
+/* Toasts keep clear of the rounded corners and the title bar. */
+html[data-shell="desktop"][data-shellmode="floating"] .ToastStack {
+  top: 64px;
+  right: 26px;
+}
+
+/* High contrast: the glass goes near-opaque with a hard border so text stays readable. */
+html[data-shell="desktop"][data-shellmode="floating"][data-highcontrast="1"] #DesktopLayer {
+  background: var(--canvasTop);
+  background: color-mix(in srgb, var(--canvasTop) 96%, transparent);
+  border: 2px solid var(--text);
+}
+
+html[data-shell="desktop"][data-shellmode="floating"][data-highcontrast="1"] .StatusFooter {
+  border-width: 2px;
+  border-color: var(--text);
+}
+
+/* The splash entrance. */
+@keyframes SplashShellIn {
+  from {
+    opacity: 0;
+    transform: scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Reduced motion: the splash appears without the entrance animation. */
+html[data-shell="desktop"][data-shellmode="floating"][data-reducemotion="1"] #DesktopLayer {
+  animation: none;
+}
+
+/* ============================================================
+   THE SHELL TITLE BAR — Core/ShellBar.js
+   A real window chrome for the splash: brand left, the ONLY drag
+   strip in the middle, caption controls right. The strip is the
+   one element carrying -webkit-app-region: drag — plain, with no
+   descendants, because Electron routes every pointer event that
+   lands on a drag surface into the native window-move path.
+   ============================================================ */
+
+.ShellTitleBar {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px 0 8px;
+  /* NO backdrop-filter here: Chromium's drag-region hit-testing breaks through filtered
+     layers (the known Electron limitation), so the bar paints a plain translucent surface —
+     the drag strip inside it stays filter-free and the window really moves. */
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 93%, transparent);
+  border: 1px solid color-mix(in srgb, var(--borderStrong) 60%, transparent);
+  border-radius: 21px;
+  box-shadow: var(--shadowSmall);
+  z-index: 5300;
+}
+
+/* The brand button (left) opens About; it opts out of the drag region. */
+.ShellBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+  -webkit-app-region: no-drag;
+  transition: background 130ms ease, border-color 130ms ease;
+}
+
+.ShellBrand:hover {
+  background: var(--accentSoft);
+  border-color: var(--accent);
+}
+
+.ShellBrand img {
+  display: block;
+}
+
+/* The drag strip: the only surface that moves the window. It is a
+   plain element on purpose — no backdrop filter, no children, no
+   handlers — the exact shape Electron's -webkit-app-region: drag
+   is documented and tested against. */
+.ShellDragStrip {
+  flex: 1;
+  align-self: stretch;
+  margin: 0 4px;
+  border-radius: 12px;
+  -webkit-app-region: drag;
+  cursor: default;
+}
+
+/* The caption cluster (right): pin, compact, minimize, close. */
+.ShellCaptionCluster {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surfaceSoft);
+  -webkit-app-region: no-drag;
+}
+
+.ShellCaptionButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 30px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--textMuted);
+  -webkit-app-region: no-drag;
+  transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+}
+
+.ShellCaptionButton:hover {
+  background: var(--accentSoft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.ShellCaptionButton:active {
+  transform: scale(0.96);
+}
+
+/* The pressed toggles state their active pin/compact mode. */
+.ShellCaptionButton[aria-pressed="true"] {
+  background: var(--accentSoft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* The close button hovers danger, the window-close convention. */
+.ShellCaptionButton.ShellCaptionClose:hover {
+  background: var(--dangerSoft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* Keyboard users keep a visible focus ring on every caption control. */
+.ShellCaptionButton:focus-visible,
+.ShellBrand:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+/* ============================================================
+   COMPACT MODE — html[data-compact="1"]
+   Below 760 px of viewport (the desktop shell's compact splash, a
+   narrow browser window, a snapped split view) the whole interface
+   ratio-scales itself down: smaller orbs, buttons, fonts, panels
+   and paddings — the same layout, the same proportions, a denser
+   mini build. One attribute drives every rule, set live by the
+   resize tracker in Core/AppRegistry.js.
+   ============================================================ */
+
+/* The base ratio: every rem-sized surface steps down with the document. */
+html[data-compact="1"] {
+  font-size: 15px;
+}
+
+/* The dock becomes a denser two-row-friendly strip. */
+html[data-compact="1"] .Dock {
+  gap: 4px;
+  padding: 6px 8px;
+  max-width: calc(100% - 16px);
+  flex-wrap: wrap;
+  justify-content: center;
+  border-radius: 15px;
+}
+
+html[data-compact="1"] .DockOrb {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+}
+
+html[data-compact="1"] .DockGrip {
+  width: 22px;
+  height: 38px;
+}
+
+html[data-compact="1"] .DockDivider {
+  height: 26px;
+}
+
+html[data-compact="1"] .DockChip {
+  max-width: 130px;
+  font-size: 10.5px;
+  padding: 5px 9px 5px 7px;
+}
+
+html[data-compact="1"] .DockChip::before {
+  height: 12px;
+}
+
+/* The fans read one tool per row and never exceed the glass. */
+html[data-compact="1"] .DockFan {
+  min-width: 200px;
+  max-width: min(320px, calc(100vw - 24px));
+}
+
+html[data-compact="1"] .DockFanGrid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-compact="1"] .DockFanItem {
+  padding: 8px 9px;
+  font-size: 12px;
+}
+
+/* The footer strip shrinks; the long informational chips defer to the About window. */
+html[data-compact="1"] .StatusFooter {
+  height: 38px;
+  padding: 0 10px;
+  gap: 10px;
+}
+
+html[data-compact="1"] .FooterButton {
+  padding: 5px 8px;
+  font-size: 11px;
+}
+
+html[data-compact="1"] .FooterBrand {
+  font-size: 12px;
+}
+
+html[data-compact="1"] .StatusChip {
+  font-size: 11px;
+  padding: 4px 8px;
+}
+
+html[data-compact="1"] #FooterThemeChip,
+html[data-compact="1"] #FooterOnlineChip,
+html[data-compact="1"] .FooterStorageChip {
+  display: none;
+}
+
+/* Floating windows step down their chrome, not their content rules. */
+html[data-compact="1"] .FloatWindow {
+  border-radius: 12px;
+}
+
+html[data-compact="1"] .WindowTitleBar {
+  padding: 8px 10px;
+  gap: 8px;
+}
+
+html[data-compact="1"] .WindowTitleText {
+  font-size: 12.5px;
+}
+
+html[data-compact="1"] .WindowButton {
+  width: 26px;
+  height: 24px;
+}
+
+/* Menus stay one column of comfortable rows and never cross the glass edges. */
+html[data-compact="1"] .MenuPanel {
+  min-width: 190px;
+  max-width: min(300px, calc(100vw - 24px));
+}
+
+html[data-compact="1"] .MenuItem {
+  padding: 8px 10px;
+  font-size: 12.5px;
+}
+
+html[data-compact="1"] .MenuHeader {
+  padding: 7px 10px 5px;
+}
+
+/* The settings dialog fits the compact glass: icon rail, tighter header, wrapped rows. */
+html[data-compact="1"] .SettingsOverlay {
+  padding: 10px;
+}
+
+html[data-compact="1"] .SettingsHeader {
+  padding: 10px 12px;
+  gap: 10px;
+}
+
+html[data-compact="1"] .SettingsSearch {
+  width: min(180px, 40%);
+}
+
+html[data-compact="1"] .SettingsRail {
+  width: 48px;
+  padding: 10px 6px;
+}
+
+html[data-compact="1"] .SettingsRailButton {
+  justify-content: center;
+  padding: 10px 0;
+  border-left-width: 0;
+  border-bottom: 3px solid transparent;
+}
+
+html[data-compact="1"] .SettingsRailActive {
+  border-left-width: 0;
+  border-bottom-color: var(--accent);
+}
+
+html[data-compact="1"] .SettingsRailButton span {
+  display: none;
+}
+
+html[data-compact="1"] .SettingsContent {
+  padding: 12px 14px;
+}
+
+/* Tooltips render smaller so a compact hover hint never covers the panel it explains. */
+html[data-compact="1"] [data-tooltips="1"] [data-tooltip]::after {
+  font-size: 10.5px;
+  padding: 4px 8px;
+}
+
+/* Toasts take less of the small screen. */
+html[data-compact="1"] .ToastStack {
+  max-width: calc(100vw - 20px);
+}
+
+html[data-compact="1"] .Toast {
+  font-size: 12px;
+}
+
+/* The compact desktop shell leaves a narrow glass band: windows may shrink below the generic
+   420 px floor there instead of poking past the rounded corner. */
+html[data-shell="desktop"][data-shellmode="floating"] .FloatWindow {
+  min-width: 0;
+}
+
+/* The narrow web build: windows never pin horizontally at odd offsets; they fill the width. */
+html[data-compact="1"]:not([data-shell="desktop"]) .FloatWindow {
+  min-width: 280px;
+  left: 6px !important;
+  width: calc(100vw - 12px) !important;
+}
+
+/* ============================================================
+   HARDENING PASS — OS reduced-motion, inner overflow, scrollbars
+   ============================================================ */
+
+/* The OS-level reduced-motion preference gets the same freeze as the in-app switch (the JS
+   layer maps it at boot; this mirror covers the very first paint). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001s !important;
+  }
+}
+
+/* Themed, unobtrusive scrollbars everywhere (thin rails, themed thumb, transparent track). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--borderStrong) transparent;
+}
+
+/* Inner surfaces never scroll horizontally (the zero-h-scroll rule): the window pane, the menu
+   and dialog bodies, and the settings content clip their horizontal overflow while every pane
+   keeps its vertical scroll. Long output lines WRAP (see the horizontal-scrollbar ban at the
+   bottom of this file) — no surface in the suite shows a horizontal scrollbar, ever. */
+.WindowContent,
+.MenuPanel,
+.SettingsContent,
+.SettingsRail,
+.PaletteResults,
+.WindowTitleBar,
+.StatusFooter {
+  overflow-x: hidden;
+}
+
+/* Tables inside app content never h-scroll the pane (fixed layout, wrapping cells). */
+.WindowContent table,
+.SettingsContent table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.WindowContent th,
+.WindowContent td,
+.SettingsContent th,
+.SettingsContent td {
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   THE HORIZONTAL SCROLLBAR BAN — no surface may ever show one
+   ============================================================ */
+
+/* The zero-h-scroll rule, hardened: horizontal scrollbars are hidden at the engine level for
+   every element in the suite (the desktop layer, menus, fans, dialogs, modals, tool windows
+   and popup panels). A brief overflow during a hover-open animation used to flash a horizontal
+   scrollbar before the clamp recomputed; with the rail hidden there is nothing to flash. */
+*::-webkit-scrollbar:horizontal {
+  display: none;
+  height: 0;
+  width: 0;
+}
+
+/* Firefox: horizontal scrolling is clipped out of the box model everywhere (scrollbar-width
+   stays thin for the vertical rails the content areas legitimately need). */
+* {
+  scrollbar-gutter: stable;
+  overscroll-behavior-x: none;
+}
+
+/* Long output lines wrap instead of demanding a horizontal rail (the output area was the one
+   surface that still grew a horizontal scrollbar on long hex or base64 lines). */
+pre.OutputArea,
+.HexDumpArea {
+  overflow-x: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* The hex editor's fixed columns stay on one line by design; its pane scrolls vertically and
+   wraps column groups on narrow widths rather than scrolling sideways. */
+.HexRow {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* ============================================================
+   DOCK CUSTOMIZATION + AUTO-HIDE + SNAP PRESETS
+   ============================================================ */
+
+/* The orb row holds the category orbs (and re-renders on customization changes). */
+.DockOrbRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+/* The auto-hidden dock fades to a ghost of itself (never display:none — the layout box and the
+   reveal strip keep their geometry). */
+.Dock.DockHidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.96);
+  transition: opacity 240ms ease, transform 240ms ease;
+}
+
+/* The reveal strip sits over the dock's last box; it is invisible until the dock hides. */
+.DockRevealStrip {
+  position: absolute;
+  border-radius: 18px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+  z-index: 890;
+}
+
+/* The visible strip: a soft glass hint exactly where the dock lives. */
+.DockRevealStrip.DockRevealVisible {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--border), var(--shadow);
+  background: color-mix(in srgb, var(--surfaceRaised) 55%, transparent);
+}
+
+/* The strip explains itself on hover through a subtle grow (tooltips stay available too). */
+.DockRevealStrip.DockRevealVisible:hover {
+  background: color-mix(in srgb, var(--surfaceRaised) 80%, transparent);
+}
+
+/* The dock customization popover: a taller fan variant with rows. */
+.DockCustomize {
+  max-height: min(70vh, 560px);
+  overflow-y: auto;
+  width: min(420px, calc(100vw - 24px));
+}
+
+/* One customization row: the app name on the left, its controls on the right. */
+.DockCustomizeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 8px;
+}
+
+/* The row hover tint groups the controls with their app. */
+.DockCustomizeRow:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* The row label shrinks instead of overflowing. */
+.DockCustomizeRow > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+/* The tool checklist inside the custom-orb builder scrolls on its own. */
+.DockCustomizeTools {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 200px;
+  overflow-y: auto;
+  padding: 4px;
+  margin: 8px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+/* One checklist entry: checkbox + "App — Tool" label. */
+.DockCustomizeTool {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  padding: 3px 4px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+/* The entry hover tint. */
+.DockCustomizeTool:hover {
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+}
+
+/* The compact splash shrinks the customization popover to fit the mini panel. */
+html[data-compact="1"] .DockCustomize {
+  width: calc(100vw - 24px);
+  max-height: 60vh;
+}
+
+/* ============================================================
+   THE NEW TOOL-INPUT CLASSES (the 0.2.0 advanced tools)
+   ============================================================ */
+
+/* The inline checkbox-with-label option (the case-sensitive search, the dedup switch). */
+.InlineOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+/* The inline option's checkbox takes the themed box (the shared restyling above); only the
+   pointer and the compact alignment stay here. */
+.InlineOption input[type="checkbox"] {
+  cursor: pointer;
+}
+
+/* The four crop-edge number inputs share the find-input shape at a tighter width. */
+.FindInput.CropInput {
+  width: 78px;
+  min-width: 78px;
+  text-align: center;
+}
+
+/* The whitespace-visualizer tint: the marked view reads differently from raw text. */
+.TextEditor.TextEditorVisualizing {
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+  font-variant-ligatures: none;
+  letter-spacing: 0.02em;
+}
+
+/* The icon sizing helper (IconLibrary.Get marks its inline SVGs with .Icon). */
+svg.Icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+
+/* The popover panel (the menus engine's anchored popover flavor) shares the menu surface. */
+.MenuPanel.PopoverPanel {
+  padding: 8px;
+}
+
+/* The shell brand text (the wordmark beside the logo in the desktop title bar). */
+.ShellBrandText {
+  font-weight: 600;
+  font-size: 13px;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+
+/* ============================================================
+   THE INTEGRATED CONSOLE PANEL — Core/ConsolePanel.js
+   A bottom drawer inside the desktop shell: streamed output,
+   one command at a time, a kill control, and an exact exit line.
+   ============================================================ */
+
+.ConsolePanel {
+  position: fixed;
+  left: 10px;
+  right: 10px;
+  bottom: 54px;
+  height: 260px;
+  display: flex;
+  flex-direction: column;
+  background: color-mix(in srgb, var(--surface) 97%, transparent);
+  border: 1px solid var(--borderStrong);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+  z-index: 5200;
+  overflow: hidden;
+  transition: transform 180ms ease, opacity 180ms ease;
+}
+
+/* The hidden state slides the drawer down out of view. */
+.ConsolePanelHidden {
+  transform: translateY(110%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* The header row: title, working directory, close. */
+.ConsoleHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surfaceSoft);
+}
+
+/* The title. */
+.ConsoleTitle {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+/* The working directory field. */
+.ConsoleDirectory {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
+}
+
+/* The close button. */
+.ConsoleClose {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--textMuted);
+}
+
+/* The close hover. */
+.ConsoleClose:hover {
+  background: var(--dangerSoft);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+/* The output host scrolls independently. */
+.ConsoleOutput {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 10px;
+  font-family: var(--fontStack, monospace);
+  font-size: 12px;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* One output line. */
+.ConsoleLine {
+  color: var(--text);
+}
+
+/* The stderr line. */
+.ConsoleLineErr {
+  color: var(--danger);
+}
+
+/* The input row. */
+.ConsoleInputRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-top: 1px solid var(--border);
+  background: var(--surfaceSoft);
+}
+
+/* The prompt glyph. */
+.ConsolePrompt {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* The command field. */
+.ConsoleInput {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--fontStack, monospace);
+  font-size: 12px;
+}
+
+/* The run/stop button. */
+.ConsoleButton {
+  padding: 6px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  background: var(--accentSoft);
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* The stop state. */
+.ConsoleButtonStop {
+  border-color: var(--danger);
+  background: var(--dangerSoft);
+  color: var(--danger);
+}
+
+/* The settings heatmap rows (Core/SettingsDialog.js usage panel). */
+.UsageBarTrack {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--surfaceSoft);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+
+/* One usage bar fill. */
+.UsageBarFill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: linear-gradient(90deg, var(--accentSoft), var(--accent));
+}
+
+/* The tutorial-mode hint bar (Core/DesktopArea.js). */
+.TutorialBar {
+  position: fixed;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  padding: 8px 14px;
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accentSoft) 82%, var(--surface));
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.5;
+  box-shadow: var(--shadowSmall);
+  z-index: 5100;
+}
+
+/* Inside the floating splash the bar sits below the shell title bar. */
+html[data-shellmode="floating"] .TutorialBar {
+  top: 60px;
+}
+
+/* The usage heatmap rows (Core/SettingsDialog.js). */
+.UsageGrid {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+}
+
+/* One usage row. */
+.UsageRow {
+  display: grid;
+  grid-template-columns: 150px 1fr 36px;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The tool label. */
+.UsageLabel {
+  font-size: 12px;
+  color: var(--textMuted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The count. */
+.UsageCount {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  text-align: right;
+}
+
+/* ============================================================
+   THE FOCUS MODE LAYER (the focused window stays lit, everything else dims)
+   ============================================================ */
+
+.FocusDimmed {
+  filter: brightness(0.35) saturate(0.55);
+  transition: filter 0.25s ease;
+  pointer-events: none;
+}
+
+.WindowFocused {
+  transition: filter 0.25s ease;
+}
+
+/* ============================================================
+   THE CONSOLE PANEL TTY MODE (the mode switcher and the terminal host)
+   ============================================================ */
+
+.ConsoleModeGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline: auto;
+}
+
+.ConsoleModeButton {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--textMuted);
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+
+.ConsoleModeButton.Active {
+  color: var(--accentText);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.ConsoleTtyPane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 10px 8px 10px;
+  min-height: 0;
+}
+
+.ConsoleTtyStatus {
+  font-size: 11px;
+  color: var(--textMuted);
+  padding: 0 2px;
+}
+
+.ConsoleTtyHost {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #05070a;
+  overflow: hidden;
+  flex: 1;
+  min-height: 180px;
+  max-height: 320px;
+}
+
+.ConsoleTtyHost [role="application"] {
+  outline: none;
+}
+
+.ConsoleTtyHost [role="application"]:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--focusRing);
+}
+
+/* ============================================================
+   THE SHARED TOOL CLASSES (the developer toolbox and the text tools)
+   ============================================================ */
+
+.CodeBlock {
+  font-family: "Cascadia Mono", Consolas, "Courier New", monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: var(--surfaceSoft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 0;
+}
+
+.TableScroll {
+  overflow: auto;
+  max-height: 360px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.TableScroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+
+.TableScroll th,
+.TableScroll td {
+  text-align: left;
+  padding: 5px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+/* The header emphasis: a themed surface, weight and a sticky top row so long result tables
+   keep their column labels in view while scrolling (the old header row scrolled away and read
+   as just another data row). */
+.TableScroll th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surfaceSoft);
+  font-weight: 650;
+  color: var(--textMuted);
+}
+
+/* The quiet zebra striping: long rows stay trackable across the width without extra borders. */
+.TableScroll tbody tr:nth-child(even) {
+  background: var(--surfaceSoft);
+}
+
+.TableScroll tr:last-child td {
+  border-bottom: none;
+}
+
+.MiniButton.Active {
+  color: var(--accentText);
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+/* The companion picker dialog (the in-page file picker for the loopback bridge). */
+.CompanionPickerCard h3 {
+  margin: 0 0 6px 0;
+  font-size: 15px;
+}
+
+.CompanionPickerCard p {
+  margin: 0 0 10px 0;
+  color: var(--textMuted);
+}
+
+/* The dock profiles popover rows (the save row and the per-profile actions). */
+.DockFanSaveRow {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.DockFanSaveRow .FindInput {
+  flex: 1;
+  min-width: 120px;
+}
+
+.DockFanItemActions {
+  display: flex;
+  gap: 6px;
+  padding: 0 10px 6px 10px;
+}
+
+/* The diff sides (Apps/DiffApp.js): the caption row above each editor names the side (and the
+   loaded file); the wrapper stacks caption, editor and loader without inline styles. */
+.DiffSide {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.DiffCaption {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: var(--textMuted);
+  margin-bottom: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The code areas (the note body, the HTML/CSS studios' source editors, the developer tools'
+   scratch editors): the class was referenced by five editor sites and never defined, so every
+   one of them rendered as a raw OS textarea. The shape mirrors the find-input contract with a
+   code feel: monospace, a comfortable line height, tab width, and a vertical-only resize grip. */
+.CodeArea {
+  display: block;
+  padding: 9px 11px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background-color: var(--surface);
+  color: var(--text);
+  outline: none;
+  resize: vertical;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.55;
+  tab-size: 2;
+  min-height: 72px;
+}
+
+.CodeArea:focus {
+  border-color: var(--accent);
+}
+
+.CodeArea:focus-visible {
+  outline: 2px solid var(--focusRing);
+  outline-offset: 1px;
+}
+
+.CodeArea::placeholder {
+  color: var(--textMuted);
+}
+
+/* The high-contrast mode strengthens the border. */
+[data-highcontrast="1"] .CodeArea {
+  border-color: var(--text);
+}
+
+/* ============================================================
+   THE NAMED THEME LIST (Settings -> Appearance -> Interface theme)
+   The replacement for the unlabeled swatch-grid: one row per
+   theme with its name, a preview strip and a Light/Dark badge.
+   ============================================================ */
+.ThemeList {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(215px, 1fr));
+  gap: 8px;
+}
+
+.ThemeRow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 140ms ease, box-shadow 140ms ease, transform 140ms ease;
+}
+
+.ThemeRow:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+}
+
+.ThemeRowActive {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accentSoft);
+}
+
+.ThemeRowStrip {
+  display: flex;
+  width: 42px;
+  height: 16px;
+  flex-shrink: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+}
+
+.ThemeRowStrip span {
+  flex: 1;
+}
+
+.ThemeRowName {
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.ThemeRowBadge {
+  flex-shrink: 0;
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--textMuted);
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surfaceSoft);
+}
+
+/* The active check sits between the name and the badge (inserted by the dialog). */
+.ThemeRow svg {
+  flex-shrink: 0;
+  color: var(--accent);
+}

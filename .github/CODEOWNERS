@@ -1,0 +1,14 @@
+# CODEOWNERS — every change to Floatam routes to its author.
+# The security-sensitive paths are named explicitly so a review request can never be missed.
+
+# The whole repository.
+* @HossamBalaha
+
+# The security surfaces (named for explicit review requests even though they roll up to the owner).
+/electron-main.js @HossamBalaha
+/preload.js @HossamBalaha
+/Core/FileBridge.js @HossamBalaha
+/Core/ArchiveEngine.js @HossamBalaha
+/Core/ZipEngine.js @HossamBalaha
+/scripts/ @HossamBalaha
+/.github/workflows/ @HossamBalaha
