@@ -10,7 +10,7 @@ authors:
     email: hmbala01@louisville.edu
 repository-code: "https://github.com/HossamBalaha/Floatam"
 url: "https://hossambalaha.github.io/Floatam/"
-abstract: "A portable, installable suite of 79 everyday file, text and media tools as floating, draggable apps: dependency-free ZIP, TAR/GZIP and AES-256 archive engines, a text workbench, encoding and data inspection (hex, JWT, hashes), file inspection (EXIF, codecs, PE/ELF headers), a canvas-based image studio, in-place file operations through the File System Access API, an optional Electron desktop shell, and an accessibility suite - everything running locally in the browser."
+abstract: "A portable, installable suite of 122 everyday file, text and media tools as floating, draggable apps: dependency-free ZIP, TAR/GZIP and AES-256 archive engines, a text workbench, encoding and data inspection (hex, JWT, hashes), file inspection (EXIF, codecs, PE/ELF headers), a canvas-based image studio, in-place file operations through the File System Access API, an optional Electron desktop shell, and an accessibility suite - everything running locally in the browser."
 keywords:
   - utilities
   - browser

@@ -304,7 +304,7 @@
       // Round the corners.
       swatch.style.borderRadius = "12px";
       // Frame it.
-      swatch.style.border = "1px solid rgba(128,128,128,0.35)";
+      swatch.style.border = "1px solid var(--border)";
       // Center the label.
       swatch.style.display = "flex";
       // Center the label vertically.
@@ -1082,7 +1082,7 @@
           // Round it.
           paletteSwatch.style.borderRadius = "8px";
           // Frame it.
-          paletteSwatch.style.border = "1px solid rgba(128,128,128,0.35)";
+          paletteSwatch.style.border = "1px solid var(--border)";
           // Show the hex on hover.
           paletteSwatch.setAttribute("title", hexText + " - " + DescribeStep(steps[colorIndex], colorIndex));
           // Announce the action.
@@ -1168,7 +1168,7 @@
           // Round it.
           savedSwatch.style.borderRadius = "6px";
           // Frame it.
-          savedSwatch.style.border = "1px solid rgba(128,128,128,0.35)";
+          savedSwatch.style.border = "1px solid var(--border)";
           // Show the hex on hover.
           savedSwatch.setAttribute("title", hexText);
           // Announce the action.

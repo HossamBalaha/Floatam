@@ -9,6 +9,9 @@
 #   6. links    — every relative link and image reference in the markdown set resolves
 #   7. hygiene  — no forbidden artifacts (AGENTS.md/UPDATES.md residue, session logs, build output,
 #                 TODO/XXX placeholders, competitor names in the shipped tree)
+#   8. workflows— every workflow run block parses under the shell the runner will use (the
+#                 release pipeline died on a \"-escaped line that bash rejected as a syntax error;
+#                 this gate runs bash -n on every run block so that bug class never ships again)
 # Usage: python scripts/verify-suite.py [--changelog-only]
 
 # The argument parser.
@@ -415,9 +418,18 @@ def GateHygiene():
   # The competitor-name scan (the shipped tree must never name another product).
   # The names are assembled from character codes so this guard itself never carries the literal
   # product names it exists to detect (the shipped tree stays clean of every foreign product name).
-  competitorPattern = re.compile("".join(chr(c) for c in [80, 114, 97, 120, 97, 109]) + "|" + "".join(chr(c) for c in [68, 117, 112, 101, 88, 97, 109]), re.IGNORECASE)
-  # The same shipped set.
-  for shippedRoot in shippedRoots:
+  # The set covers the reference application's name and every archive-suite product name; the
+  # markdown set is scanned too (the docs shipped to users are part of the product surface).
+  competitorPattern = re.compile("|".join("".join(chr(c) for c in nameCodes) for nameCodes in [
+    [80, 114, 97, 120, 97, 109],                    # the reference application.
+    [68, 117, 112, 101, 88, 97, 109],               # its earlier sibling.
+    [87, 105, 110, 90, 105, 112],                   # the archive-suite vendor A.
+    [87, 105, 110, 82, 97, 82],                     # the archive-suite vendor B.
+    [55, 45, 90, 105, 112],                         # the archive-suite vendor C.
+  ]), re.IGNORECASE)
+  # The shipped set plus every markdown file (the docs, the readme set, the changelog).
+  scanRoots = shippedRoots + ["README.md", "CHANGELOG.md", "KNOWN-ISSUES.md", "FEATURE-MATRIX.md", "ATTRIBUTION.md", "DISCLAIMER.md", "IP_NOTICE.md", "SECURITY.md", "CONTRIBUTING.md", "CODE_OF_CONDUCT.md", "CITATION.cff", "docs"]
+  for shippedRoot in scanRoots:
     # The path.
     fullPath = os.path.join(PROJECT_ROOT, shippedRoot)
     # The branch.
@@ -426,8 +438,8 @@ def GateHygiene():
     if os.path.isdir(fullPath):
       # Walk.
       for currentFolder, _, fileNames in os.walk(fullPath):
-        # Collect.
-        filesToScan.extend(os.path.join(currentFolder, fileName) for fileName in fileNames if fileName.endswith((".js", ".css", ".html")))
+        # Collect (the docs tree contributes its markdown; code roots contribute the code family).
+        filesToScan.extend(os.path.join(currentFolder, fileName) for fileName in fileNames if fileName.endswith((".js", ".css", ".html", ".md")))
     # Scan.
     for filePath in filesToScan:
       # Read.
@@ -445,6 +457,71 @@ def GateHygiene():
       if match:
         # Record.
         Fail("hygiene", "another product's name in the shipped tree: %s (%r)" % (os.path.relpath(filePath, PROJECT_ROOT), match.group(0)))
+
+
+def GateWorkflows():
+  """Gate 8: every workflow run block parses as the shell the runner will use."""
+  # The banner.
+  print("gate 8: workflows (every run block parses as the shell the runner will use)")
+  # The yaml loader import (a stdlib-adjacent import; CI installs it with the docs pins).
+  try:
+    import yaml
+  except ImportError:
+    # The failure path.
+    Fail("workflows", "PyYAML is required for the workflow gate (pip install pyyaml)")
+    return
+  # The expression placeholder (matrix legs become a word; other contexts become a word too).
+  def Placeholder(expression):
+    # The substitution.
+    return "MatrixLeg" if "matrix." in expression else "ContextToken"
+  # The workflow directory.
+  workflowDir = os.path.join(PROJECT_ROOT, ".github", "workflows")
+  # The checked count.
+  checked = 0
+  # The walk.
+  for fileName in sorted(os.listdir(workflowDir)):
+    # Only yaml.
+    if not fileName.endswith((".yml", ".yaml")):
+      # Skip.
+      continue
+    # The document.
+    try:
+      with open(os.path.join(workflowDir, fileName), encoding="utf-8") as handle:
+        document = yaml.safe_load(handle)
+    except (OSError, yaml.YAMLError) as error:
+      # The failure path.
+      Fail("workflows", "%s is not parseable YAML: %s" % (fileName, error))
+      continue
+    # The jobs.
+    for jobId, job in (document.get("jobs") or {}).items():
+      # The steps.
+      for step in job.get("steps") or []:
+        # The run body.
+        runBody = step.get("run")
+        if not runBody:
+          # Skip (action steps have no run body).
+          continue
+        # The shell (the default on ubuntu runners is bash; a non-bash shell cannot be
+        # checked with bash -n and is reported as checked-skipped, never silently OK).
+        shell = step.get("shell", "bash")
+        if shell not in ("bash", "sh"):
+          # Report.
+          print("  SKIP %s [%s] %r runs under %s (not bash-checkable here)" % (fileName, jobId, step.get("name", "?"), shell))
+          continue
+        # The count.
+        checked += 1
+        # The substitution (the runner replaces each expression before the shell ever runs).
+        script = re.sub(r"\$\{\{([^}]*)\}\}", lambda match: Placeholder(match.group(1)), runBody)
+        # The syntax check.
+        result = subprocess.run(["bash", "-n"], input=script, capture_output=True, text=True)
+        # The failure path.
+        if result.returncode != 0:
+          # Record.
+          Fail("workflows", "%s [%s] %r does not parse: %s" % (fileName, jobId, step.get("name", "?"), result.stderr.strip().replace("\n", " | ")))
+  # The clean report.
+  if checked and not any(failure.startswith("[workflows]") for failure in failures):
+    # Report.
+    Ok("%d run blocks parse under the shell that will run them" % checked)
 
 
 def Main():
@@ -471,6 +548,7 @@ def Main():
     GateVersion()
     GateLinks()
     GateHygiene()
+    GateWorkflows()
   # The verdict.
   if failures:
     # Report.

@@ -37,7 +37,7 @@
   // Ask the main process to toggle the compact splash, then mirror the reported state.
   async function ToggleCompact(sourceButton) {
     // Call the whitelisted bridge channel.
-    const result = await window.FloatamBridge.WindowControls("float");
+    const result = await window.FloatamBridge.WindowControls("float").catch(() => null);
     // Mirror the state when the call succeeded.
     if (result && result.Ok) {
       // Refresh every compact mirror (the pressed states and the strip hint).
@@ -50,6 +50,9 @@
   // mini panel is dock-focused — the windows would not fit anyway), and leaving it restores
   // exactly the windows the sweep parked (a window the user minimized on purpose stays minimized).
   let lastCompactActive = false;
+  // The first state read initializes the transition baseline; it must never run the parking
+  // sweep over windows being restored at launch (a boot in compact mode used to park them).
+  let firstStateSync = true;
   // The windows parked by the compact sweep (restored on the way back out).
   const parkedWindowIds = [];
 
@@ -66,6 +69,16 @@
     // Only react to real transitions (the initial sync must not sweep anything).
     if (compactActive === lastCompactActive) {
       // No transition.
+      return;
+    }
+    // The very FIRST read sets the baseline instead of acting: a boot into compact mode
+    // would otherwise park the windows the launch is restoring (the "N windows parked" toast
+    // on every launch-in-compact bug).
+    if (firstStateSync) {
+      // Baseline only.
+      firstStateSync = false;
+      lastCompactActive = compactActive;
+      // Done.
       return;
     }
     // Remember the new state.
@@ -178,7 +191,7 @@
     // The pin toggle: always on top.
     const pinButton = BuildCaptionButton("Pin", "Always on top", "Always on top — float above every other window", async () => {
       // Flip the pin through the bridge.
-      const result = await window.FloatamBridge.WindowControls("ontop");
+      const result = await window.FloatamBridge.WindowControls("ontop").catch(() => null);
       // Mirror the reported state.
       if (result && result.Ok) {
         // Reflect it.

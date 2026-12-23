@@ -814,7 +814,7 @@
             await tracker.Fail("The split/join failed: " + splitError.message);
           }
         },
-        // AES-256 Password ZIP: create a WinZip-AES encrypted archive from the tray files.
+        // AES-256 Password ZIP: create an AE-2 encrypted archive from the tray files.
         PasswordZip: async () => {
           // Guard the tray.
           const files = tray.Files();
@@ -861,7 +861,7 @@
             // Report.
             if (saved.Saved) {
               // Show the honest round-trip note.
-              output.ShowText("Created " + outName + " - " + files.length + " file(s), " + Floatam.Utils.FormatBytes(archiveBytes.length) + ", AES-256 encrypted (WinZip AE-2: PBKDF2-HMAC-SHA1 x1000 + AES-CTR + HMAC-SHA1 auth).\n\nThe archive opens in 7-Zip, WinZip and this suite's own extractor. Without the password the content is cryptographically inaccessible.", "EncryptionReport.txt");
+              output.ShowText("Created " + outName + " - " + files.length + " file(s), " + Floatam.Utils.FormatBytes(archiveBytes.length) + ", AES-256 encrypted (AE-2: PBKDF2-HMAC-SHA1 x1000 + AES-CTR + HMAC-SHA1 auth).\n\nThe archive opens in every mainstream archive manager and this suite's own extractor. Without the password the content is cryptographically inaccessible.", "EncryptionReport.txt");
               // Done.
               await tracker.Done(outName + " written (AES-256)");
             } else {

@@ -876,8 +876,13 @@ function CreateWindow() {
       const { pathToFileURL } = require("url");
       // Resolve the suite root this window was loaded from, as a real file URL.
       const suiteRootUrl = pathToFileURL(path.dirname(ResolveSuiteFile("index.html"))).href;
-      // Refuse anything outside it (percent-encoding and separators already normalized).
-      if (!url.startsWith(suiteRootUrl)) {
+      // Refuse anything outside it. The separator matters: a bare prefix match would let a
+      // SIBLING folder through (a suite at .../Floatam would also match .../Floatam-backup/evil.html).
+      const isRootItself = url === suiteRootUrl;
+      // The child check carries the boundary slash.
+      const isInsideRoot = url.startsWith(suiteRootUrl + "/");
+      // Refuse everything else.
+      if (!isRootItself && !isInsideRoot) {
         // Stop it.
         event.preventDefault();
       }
@@ -1170,18 +1175,27 @@ if (!hasLock) {
       // Refuse.
       return { Ok: false, Error: "Unknown terminal kind: " + payload.Kind };
     }
+    // The sandbox guard: a sandboxed session only opens terminals inside the chosen root.
+    if (!SandboxPathAllowed(payload.Path)) {
+      // Refuse.
+      return { Ok: false, Error: "Outside the sandbox root" };
+    }
     // The parent directory of the file.
     const directory = path.dirname(payload.Path);
     // Spawn the terminal.
     try {
       // The spawn helper.
       const { spawn } = require("child_process");
+      // The per-kind arguments. The Windows paths quote with the single-quote doubling rule
+      // (PowerShell expands $var inside double quotes and cmd expands %VAR%; JSON.stringify's
+      // double quotes are the injection shape a folder like C:\dev\$projects exploits).
+      const psQuoted = "'" + directory.replace(/'/g, "''") + "'";
       // The per-kind arguments.
       const spawnArgs = {
         // Command Prompt: /K keeps the window open after cd.
         cmd: { Command: "cmd.exe", Args: ["/K", "cd /d " + JSON.stringify(directory)] },
         // PowerShell: -NoExit keeps the window; Set-Location handles every path shape.
-        powershell: { Command: "powershell.exe", Args: ["-NoExit", "-Command", "Set-Location -LiteralPath " + JSON.stringify(directory)] },
+        powershell: { Command: "powershell.exe", Args: ["-NoExit", "-Command", "Set-Location -LiteralPath " + psQuoted] },
         // Bash: the cwd lands it in the directory directly.
         bash: { Command: "bash", Args: [] }
       };
@@ -1248,6 +1262,12 @@ if (!hasLock) {
     if (!payload || typeof payload.Command !== "string" || typeof payload.Path !== "string") {
       // Refuse.
       return { Ok: false, Error: "Malformed custom launch request" };
+    }
+    // The sandbox guard: a sandboxed session only launches commands whose target file sits
+    // inside the chosen root (the same boundary every file-touching bridge enforces).
+    if (!SandboxPathAllowed(payload.Path)) {
+      // Refuse.
+      return { Ok: false, Error: "Outside the sandbox root" };
     }
     // Tokenize the command template respecting double quotes (shell:false needs an argv array).
     function Tokenize(text) {
@@ -1454,6 +1474,12 @@ if (!hasLock) {
       // Refuse malformed requests.
       return { Ok: false, Error: "Malformed console request" };
     }
+    // The sandbox guard: a sandboxed session only runs console commands whose working
+    // directory sits inside the chosen root.
+    if (!SandboxPathAllowed(payload.WorkingDirectory)) {
+      // Refuse.
+      return { Ok: false, Error: "Outside the sandbox root" };
+    }
     // The arguments array must be strings when present.
     const args = Array.isArray(payload.Args) ? payload.Args.filter((arg) => typeof arg === "string") : [];
     // Kill any running command first (the single-stream model).
@@ -1577,6 +1603,12 @@ if (!hasLock) {
     if (!payload || typeof payload.Command !== "string" || typeof payload.WorkingDirectory !== "string") {
       // Refuse malformed requests.
       return { Ok: false, Error: "Malformed TTY request" };
+    }
+    // The sandbox guard: a sandboxed session only starts TTY sessions whose working directory
+    // sits inside the chosen root.
+    if (!SandboxPathAllowed(payload.WorkingDirectory)) {
+      // Refuse.
+      return { Ok: false, Error: "Outside the sandbox root" };
     }
     // One session at a time.
     KillTtySession();
@@ -2017,8 +2049,22 @@ if (!hasLock) {
         const name = url.searchParams.get("name") || "";
         // The resolved path (traversal-proof).
         const resolved = ResolveSharePath(name);
+        // The stat verdict (collected once, inside a guard: a file can vanish between the
+        // exists check and the stat — an unguarded throw here would crash the whole app).
+        let fileStat = null;
+        // The guard.
+        try {
+          // Stat only when the path resolved.
+          if (resolved) {
+            // The stat.
+            fileStat = fs.statSync(resolved);
+          }
+        } catch (statError) {
+          // A vanished file reads as missing (404, never a crash).
+          fileStat = null;
+        }
         // Refuse escapes and missing files.
-        if (!resolved || !fs.existsSync(resolved) || !fs.statSync(resolved).isFile()) {
+        if (!resolved || !fileStat || !fileStat.isFile()) {
           // The refusal.
           response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
           // The body.
@@ -2027,15 +2073,30 @@ if (!hasLock) {
           return;
         }
         // The safe name (the browser saves under it).
-        response.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(path.basename(resolved)), "Content-Length": fs.statSync(resolved).size });
-        // Stream the file.
-        fs.createReadStream(resolved).pipe(response);
+        response.writeHead(200, { "Content-Type": "application/octet-stream", "Content-Disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(path.basename(resolved)), "Content-Length": fileStat.size });
+        // Stream the file. The error handler matters: a mid-stream failure (deleted, locked,
+        // unplugged) is an 'error' event that would otherwise be unhandled and kill the app.
+        const readStream = fs.createReadStream(resolved);
+        // The stream guard.
+        readStream.on("error", (streamError) => {
+          // Best-effort refusal (headers may already be gone — that is fine).
+          try {
+            // The refusal.
+            response.end();
+          } catch (endError) {
+            // The socket already died — nothing more to do.
+          }
+        });
+        // Pipe it.
+        readStream.pipe(response);
         // Done.
         return;
       }
       // The upload (multipart/form-data from the generated page).
       if (request.method === "POST" && route === "/upload") {
-        // The total size cap (a LAN share is not a cloud: 2 GiB per upload).
+        // The total size cap (a LAN share is not a cloud: 2 GiB per upload). The body is
+        // STREAMED to a temp file and parsed from disk — never buffered whole in RAM (a 2 GB
+        // upload buffered in chunks + Buffer.concat would peak near 4 GB RSS and OOM the app).
         if (Number(request.headers["content-length"] || 0) > 2 * 1024 * 1024 * 1024) {
           // The refusal.
           response.writeHead(413, { "Content-Type": "text/plain; charset=utf-8" });
@@ -2044,25 +2105,40 @@ if (!hasLock) {
           // Done.
           return;
         }
-        // Collect the body.
-        const chunks = [];
-        // The size guard.
+        // The streamed temp file path (beside the share root, deleted after the parse).
+        const tempPath = path.join(lanShareRootPath, ".floatam-upload-" + Date.now() + "-" + Math.floor(Math.random() * 1e9) + ".tmp");
+        // The temp write stream.
+        const tempStream = fs.createWriteStream(tempPath, { flags: "wx" });
+        // The total accumulated bytes.
         let totalBytes = 0;
+        // The over-cap flag (set once; the refusal is sent, then the socket drains).
+        let overCap = false;
         // The stream.
         request.on("data", (chunk) => {
           // Accumulate.
           totalBytes += chunk.length;
           // Cap.
-          if (totalBytes <= 2 * 1024 * 1024 * 1024) {
-            // Keep.
-            chunks.push(chunk);
-          } else {
-            // Refuse mid-stream.
+          if (totalBytes <= 2 * 1024 * 1024 * 1024 && !overCap) {
+            // Write through to the temp file (backpressure handled by the stream).
+            tempStream.write(chunk);
+          } else if (!overCap) {
+            // Refuse mid-stream ONCE: send the honest 413 BEFORE destroying the socket (a
+            // bare destroy() reads as a connection reset on the client, not an error page).
+            overCap = true;
+            // End the temp file and delete it.
+            tempStream.end(() => { try { fs.unlinkSync(tempPath); } catch (unlinkError) {} });
+            // The refusal.
+            response.writeHead(413, { "Content-Type": "text/plain; charset=utf-8" });
+            // The body.
+            response.end("413 - over the 2 GB per-upload limit");
+            // Destroy AFTER the response is queued (the client gets the 413, then the close).
             request.destroy();
           }
         });
-        // On end: parse the multipart body with a minimal boundary parser.
+        // On end: parse the multipart body from the temp file with a minimal boundary parser.
         request.on("end", () => {
+          // Finish the temp write before reading it back.
+          tempStream.end(() => {
           // Guard the whole parse.
           try {
             // The content type.
@@ -2080,8 +2156,8 @@ if (!hasLock) {
             }
             // The boundary text.
             const boundary = "--" + (boundaryMatch[1] || boundaryMatch[2]);
-            // The whole body.
-            const body = Buffer.concat(chunks);
+            // The whole body, read from the temp file (bounded by the 2 GB cap on disk, not in RAM).
+            const body = fs.readFileSync(tempPath);
             // The boundary offsets.
             const firstBoundary = body.indexOf(boundary);
             // The end marker.
@@ -2140,7 +2216,21 @@ if (!hasLock) {
             response.writeHead(500, { "Content-Type": "text/plain; charset=utf-8" });
             // Done.
             response.end("500 - " + uploadError.message);
+          } finally {
+            // The temp file never outlives the request (success, failure or refusal).
+            try {
+              // Delete it.
+              fs.unlinkSync(tempPath);
+            } catch (unlinkError) {
+              // Already gone (the over-cap path deletes it too) — nothing to do.
+            }
           }
+        });
+        });
+        // A socket-level failure on the upload must not crash the app either.
+        request.on("error", () => {
+          // End the temp file and delete it.
+          tempStream.end(() => { try { fs.unlinkSync(tempPath); } catch (unlinkError) {} });
         });
         // Done.
         return;
@@ -2540,7 +2630,18 @@ if (!hasLock) {
           // Resolve the next URL (relative locations resolve against the current).
           try {
             // Resolve it.
-            currentUrl = new URL(location.Value, currentUrl).href;
+            const nextUrl = new URL(location.Value, currentUrl);
+            // Re-validate the scheme on the REDIRECT TARGET: the original http/https check
+            // must not be bypassed by a server redirecting to file:// (whose headers would
+            // then leak local file metadata into the renderer).
+            if (nextUrl.protocol !== "http:" && nextUrl.protocol !== "https:") {
+              // Refuse the whole chain (the server tried to escape the web-scheme box).
+              resolveRequest({ Ok: false, Error: "Redirect to a non-web scheme refused: " + nextUrl.protocol });
+              // Done.
+              return;
+            }
+            // Adopt the validated URL.
+            currentUrl = nextUrl.href;
             // Close this response (its body is not needed).
             response.destroy();
             // Chain the next request.
@@ -2594,14 +2695,21 @@ if (!hasLock) {
   // once, with a per-path verdict (a readable report beats one generic line). Windows receives
   // the honest refusal (NTFS does not carry the POSIX bit model).
   ipcMain.handle("Floatam:SetPermissions", async (event, payload) => {
-    // The path list.
-    const paths = (payload && payload.Paths) || [];
+    // The path list (must be a real array of strings — a string payload would be iterated
+    // character-by-character by for...of and chmod each single-letter path).
+    const paths = Array.isArray(payload && payload.Paths) ? payload.Paths : [];
+    // Refuse non-string entries outright (never chmod an undefined or object path).
+    if (paths.some((entry) => typeof entry !== "string" || entry.length === 0)) {
+      // Refuse the malformed list.
+      return { Ok: false, Error: "The path list must be an array of non-empty strings" };
+    }
     // The octal mode string ("644").
     const modeText = String((payload && payload.Mode) || "");
-    // Validate the mode against the octal shape (3 or 4 digits).
-    if (!/^[0-7]{3,4}$/.test(modeText)) {
+    // Validate the mode against the octal shape (exactly 3 digits — the 4-digit form carries
+    // the setuid/setgid/sticky bits, which a batch chmod tool must never silently apply).
+    if (!/^[0-7]{3}$/.test(modeText)) {
       // Refuse the malformed mode.
-      return { Ok: false, Error: "The mode must be three or four octal digits (got \"" + modeText + "\")" };
+      return { Ok: false, Error: "The mode must be three octal digits (got \"" + modeText + "\")" };
     }
     // Windows cannot honor the POSIX bit model.
     if (process.platform === "win32") {
@@ -2614,6 +2722,14 @@ if (!hasLock) {
     const verdicts = [];
     // Apply one path at a time.
     for (const targetPath of paths) {
+      // The sandbox guard: a sandboxed session only chmods inside the chosen root (the same
+      // boundary every other file-touching bridge enforces).
+      if (!SandboxPathAllowed(targetPath)) {
+        // Record the refused path.
+        verdicts.push({ Path: targetPath, Ok: false, Error: "Outside the sandbox root" });
+        // Next path.
+        continue;
+      }
       // The per-path guard.
       try {
         // Apply the mode.
@@ -2966,6 +3082,17 @@ if (!hasLock) {
     return { Ok: false, Error: "Unhandled action" };
   });
   // The ready handler builds everything.
+  // macOS deep links: the open-url event for a LINK-LAUNCHED app fires BEFORE ready (the
+  // Electron contract requires top-level registration — inside whenReady the cold-start link
+  // is already gone by the time the callback registers). DeliverDeepLink is safe pre-ready:
+  // it rebuilds the window when missing.
+  app.on("open-url", (event, url) => {
+    // Claim the event.
+    event.preventDefault();
+    // Deliver it (before ready, the delivery is queued by CreateWindow's load; after, it is immediate).
+    DeliverDeepLink(url);
+  });
+
   app.whenReady().then(() => {
     // Register the floatam:// protocol handler (Windows and Linux; macOS reads Info.plist).
     if (process.platform !== "darwin") {
@@ -2981,13 +3108,6 @@ if (!hasLock) {
       // Clear the pending link.
       pendingColdStartLink = null;
     }
-    // macOS delivers deep links through the open-url event.
-    app.on("open-url", (event, url) => {
-      // Claim the event.
-      event.preventDefault();
-      // Deliver it.
-      DeliverDeepLink(url);
-    });
     // Create the tray.
     CreateTray();
     // Load the saved hotkey configuration and register every global shortcut (the show chord
@@ -3075,6 +3195,9 @@ app.on("before-quit", async (quitEvent) => {
     // Forget.
     ttySession = null;
   }
+  // Kill the integrated-console child too: a long-running command spawned with piped stdio
+  // survives a quit with broken pipes otherwise (the process leaks until the user reboots).
+  KillConsoleChild();
   // The secure-workspace wipe (armed by the settings row).
   if (ReadSecureWorkspaceFlag() && mainWindow && !mainWindow.isDestroyed()) {
     // Guard the wipe.

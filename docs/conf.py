@@ -138,8 +138,10 @@ GTM_SNIPPET = GTM_SNIPPET_TEMPLATE.replace("{{ContainerId}}", GTM_CONTAINER_ID)
 # The Sphinx extension that appends the snippet to every built page.
 def setup(app):
   """Wire the measurement snippet into every page's head."""
-  # The page-context hook (pagename is the page being rendered; skip nothing - every page carries it).
-  def AddMeasurementSnippet(app, pagecontext, pagename, doctree):
+  # The page-context hook. Sphinx 9 emits html-page-context with the five-argument
+  # signature (app, pagename, templatename, context, doctree); the handler must accept
+  # all five or the build dies with "takes 4 positional arguments but 5 were given".
+  def AddMeasurementSnippet(app, pagename, templatename, pagecontext, doctree):
     """Append the measurement snippet to the page's metatags block."""
     # Furo renders context["metatags"] inside <head>; appending is additive and safe.
     pagecontext["metatags"] = pagecontext.get("metatags", "") + GTM_SNIPPET

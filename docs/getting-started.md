@@ -15,6 +15,24 @@ Open <https://hossambalaha.github.io/Floatam/> and start dragging. To keep a loc
 
 Every way runs the same code — the same 122 tools, the same themes, the same settings — because the web app *is* the product and the desktop shell only wraps it.
 
+### Which flavor should I pick
+
+```{mermaid}
+flowchart TB
+  Start[How do you want to run Floatam?] --> Q1{"Install nothing,<br/>always the latest version?"}
+  Q1 -- yes --> Web[The live app<br/>open the URL, install it as a PWA if you like]
+  Q1 -- no --> Q2{"Work offline or behind<br/>a restricted network?"}
+  Q2 -- yes --> Local[A local folder<br/>clone the repo, open index.html from file://]
+  Q2 -- no --> Q3{"Need editor launches, a tray,<br/>the always-on-top splash,<br/>terminal-here or timestamps?"}
+  Q3 -- yes --> Desktop[The desktop app<br/>take a release build]
+  Q3 -- no --> Web
+  Web -.->|same 122 tools, same settings| Same[One codebase]
+  Local -.-> Same
+  Desktop -.-> Same
+```
+
+The three ways differ only in what the host gives them, and the code is honest about each gap: the service worker registers on http/https only (so the local folder has no offline cache — it is already local), the PWA install button appears only when the browser offers an install prompt, and the desktop-only capabilities (editor and terminal launches, timestamps, the console drawer, the TTY) refuse with an explanation on the web build instead of pretending to work.
+
 ## The first two minutes
 
 ```{mermaid}
@@ -49,9 +67,10 @@ Firefox and Safari do not expose the File System Access API. Floatam still works
 | --- | --- |
 | `Ctrl+K` | Command palette |
 | `Ctrl+,` | Settings |
-| `Alt+1` … `Alt+7` | Open the nth dock app |
+| `Alt+1` … `Alt+9` | Open the nth dock app |
 | `Ctrl+Alt+←` / `→` / `↑` / `↓` | Snap the focused window to a half screen |
 | `Ctrl+Alt+Home` | Free the snapped window |
+| `` Ctrl+` `` | Integrated console panel (desktop build) |
 | `Ctrl+Alt+F` | Compact splash (desktop build) |
 
 The complete list — including per-surface context menus and the resize handles — lives in [the shortcuts reference](reference/shortcuts.md).

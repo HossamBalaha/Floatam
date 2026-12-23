@@ -82,8 +82,11 @@
 
   // Persist the current appearance choices (called on Save from the settings dialog and by quick toggles).
   ThemeEngine.Persist = function () {
-    // Write the whole appearance block in one key.
-    window.Floatam.Storage.Set("Appearance", { Theme: ThemeEngine.CurrentTheme(), Typography: ThemeEngine.CurrentTypography() });
+    // Write the appearance block MERGED over the stored one: replacing the whole key would
+    // drop every sibling field (SplashGlass) the settings dialog and the boot path store
+    // there, resetting the user's splash transparency after a quick theme toggle.
+    const stored = window.Floatam.Storage.Get("Appearance", {}) || {};
+    window.Floatam.Storage.Set("Appearance", Object.assign({}, stored, { Theme: ThemeEngine.CurrentTheme(), Typography: ThemeEngine.CurrentTypography() }));
   };
 
   // Toggle between the light and dark defaults of the current family (the dock quick-toggle).

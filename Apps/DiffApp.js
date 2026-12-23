@@ -474,10 +474,7 @@
         cell.setAttribute("aria-label", ariaText);
         // Set the visible text.
         cell.textContent = cellText;
-        // Border it.
-        cell.style.border = "1px solid rgba(128,128,128,0.35)";
-        // Pad it.
-        cell.style.padding = "6px 10px";
+        // The TableScroll design styles the header cells (theme border, padding, weight).
         // Align the line-number columns right.
         cell.style.textAlign = cellText === "#" ? "right" : "left";
         // Attach it.
@@ -504,16 +501,8 @@
         const cell = document.createElement("td");
         // Show the 1-based number, or nothing for the missing side.
         cell.textContent = lineIndex === null ? "" : String(lineIndex + 1);
-        // Keep it quiet.
-        cell.style.opacity = "0.6";
-        // Align numbers right.
-        cell.style.textAlign = "right";
-        // Keep it narrow.
-        cell.style.whiteSpace = "nowrap";
-        // Pad it.
-        cell.style.padding = "3px 8px";
-        // Border it.
-        cell.style.border = "1px solid rgba(128,128,128,0.25)";
+        // Mark it as a line-number cell (the design mutes it, aligns it right and keeps it narrow).
+        cell.className = "DiffLineNo";
         // Attach it.
         rowElement.appendChild(cell);
       }
@@ -538,34 +527,25 @@
       function AppendContentCell(rowElement, text, sideName, kind, segments) {
         // The cell.
         const cell = document.createElement("td");
-        // Border it.
-        cell.style.border = "1px solid rgba(128,128,128,0.25)";
-        // Pad it.
-        cell.style.padding = "3px 8px";
-        // Keep the text monospaced.
-        cell.style.fontFamily = "ui-monospace, monospace";
-        // Preserve indentation and wrap long lines.
-        cell.style.whiteSpace = "pre-wrap";
-        // Break unbreakable runs.
-        cell.style.wordBreak = "break-all";
-        // Branch on the row kind and the side.
+        // The shared diff-cell design (monospace, wrapped, theme border) applies first.
+        cell.className = "DiffCell";
+        // Branch on the row kind and the side: the semantic classes carry the colors through the
+        // theme tokens (var(--success)/var(--danger)/var(--accent)), so every one of the 13
+        // themes renders the diff semantics instead of the old hardcoded rgb() values that read
+        // wrong on dark themes.
         if (kind === "added" && sideName === "right") {
-          // The addition background.
-          cell.style.background = "rgba(34,197,94,0.18)";
-          // The left border marker.
-          cell.style.borderLeft = "3px solid rgb(34,197,94)";
+          // The addition class.
+          cell.classList.add("DiffCellAdded");
           // The styled + prefix.
-          AppendMarker(cell, "+", "rgb(34,197,94)");
+          AppendMarker(cell, "+", "var(--success)");
         } else if (kind === "removed" && sideName === "left") {
-          // The removal background.
-          cell.style.background = "rgba(239,68,68,0.18)";
-          // The left border marker.
-          cell.style.borderLeft = "3px solid rgb(239,68,68)";
+          // The removal class.
+          cell.classList.add("DiffCellRemoved");
           // The styled - prefix.
-          AppendMarker(cell, "-", "rgb(239,68,68)");
+          AppendMarker(cell, "-", "var(--danger)");
         } else if (kind === "changed") {
-          // The change background on both sides.
-          cell.style.background = "rgba(59,130,246,0.16)";
+          // The change class on both sides.
+          cell.classList.add("DiffCellChanged");
         }
         // Word-level marks for changed rows when segments were computed.
         if (segments) {
@@ -575,8 +555,8 @@
             if (segment.Changed) {
               // The mark element.
               const mark = document.createElement("mark");
-              // Soften the default highlight.
-              mark.style.background = "rgba(250,204,21,0.45)";
+              // The shared changed-word mark design (a theme-aware highlight, not a hardcoded yellow).
+              mark.className = "DiffWordMark";
               // Set the text.
               mark.textContent = segment.Text;
               // Attach it.

@@ -29,3 +29,4 @@ Load a text file into the tray (it opens in the editor) or paste text directly. 
 ## The statistics dashboard
 
 The readability score is the Flesch reading-ease formula (206.835 − 1.015 × words/sentence − 84.6 × syllables/word) with syllables estimated from vowel groups. Every computed number lands in the output panel with its formula inputs, and the panel's Read button reads the report aloud.
+

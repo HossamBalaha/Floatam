@@ -1,7 +1,7 @@
 // ArchiveEngine.js — the TAR, GZIP, split-archive and AES-256 ZIP engines (zero dependencies).
 // Contract: everything here runs locally in the page. TAR is written and read as USTAR; GZIP is
 // RFC 1952 framing around the ZIP engine's own deflate/inflate; split archives carry a JSON
-// manifest with the SHA-256 of the whole payload; AES-256 ZIPs follow the WinZip AES extension
+// manifest with the SHA-256 of the whole payload; AES-256 ZIPs follow the AE-x encrypted-ZIP extension (the industry AES standard)
 // (AE-2): PBKDF2-HMAC-SHA1 (1000 iterations), AES-256-CTR from counter 1, HMAC-SHA1 truncated
 // to 10 bytes — all through WebCrypto, never a bundled crypto library.
 
@@ -497,10 +497,10 @@ window.Floatam = window.Floatam || {};
     return { Name: manifestObject.Name, Data: joined };
   };
 
-  // ---------- AES-encrypted ZIP (the WinZip AES extension, AE-1/AE-2: AES-128, AES-192, AES-256) ----------
+  // ---------- AES-encrypted ZIP (the AE-x encrypted-ZIP extension, AE-1/AE-2: AES-128, AES-192, AES-256) ----------
 
   // Derive the AES key set for any supported strength: keyLength-byte encryption key +
-  // keyLength-byte MAC key + 2-byte verifier (the WinZip derivation: 2*keyLength + 2 bytes total).
+  // keyLength-byte MAC key + 2-byte verifier (the AE-x derivation: 2*keyLength + 2 bytes total).
   async function DeriveAesKeys(password, salt, keyLength) {
     // Default to AES-256 (the strength this suite creates; the smaller sizes are read-only legacy).
     const safeLength = keyLength === 16 || keyLength === 24 || keyLength === 32 ? keyLength : 32;
@@ -578,7 +578,7 @@ window.Floatam = window.Floatam || {};
     return plain;
   }
 
-  // AES-256-CTR encrypt (counter starts at 1, big-endian, per the WinZip spec).
+  // AES-256-CTR encrypt (counter starts at 1, big-endian, per the AE-x spec).
   async function AesCtrEncrypt(keyBytes, plainBytes) {
     // Import the key.
     const key = await crypto.subtle.importKey("raw", keyBytes, "AES-CTR", false, ["encrypt"]);
@@ -614,7 +614,7 @@ window.Floatam = window.Floatam || {};
 
   // Build the AES extra field (0x9901) for a given inner compression method.
   function BuildAesExtraField(innerMethod) {
-    // The 7-byte data body per the WinZip AES spec: vendor version 2 = AE-2 (2 bytes, little-endian),
+    // The 7-byte data body per the AE-x spec: vendor version 2 = AE-2 (2 bytes, little-endian),
     // vendor id 'AE' (2 bytes), strength 3 = AES-256 (1 byte), the actual compression method (2 bytes).
     const body = new Uint8Array([0x02, 0x00, 0x41, 0x45, 0x03, innerMethod & 0xff, (innerMethod >> 8) & 0xff]);
     // The full field: id (2) + size (2) + body.
@@ -910,7 +910,7 @@ window.Floatam = window.Floatam || {};
         }
         // The key length per strength.
         const keyLength = strength === 1 ? 16 : strength === 2 ? 24 : 32;
-        // The salt length per the WinZip spec (half the key length).
+        // The salt length per the AE-x spec (half the key length).
         const saltLength = strength === 1 ? 8 : strength === 2 ? 12 : 16;
         // Guard the payload length (salt + verifier + data + auth).
         if (payload.length < saltLength + 2 + 10) {
