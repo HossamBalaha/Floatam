@@ -70,9 +70,13 @@ jobs:
       - name: "Extract the changelog section for this version"
         run: |
           VERSION="${{ steps.pkg.outputs.version }}"
-          # The section runs from this version's heading to the next version heading (or EOF).
+          # The section runs from this version's heading (## [X.Y.Z] - DATE) to the next
+          # version heading (or EOF). The match is a PREFIX on the "## [X.Y.Z]" part: an
+          # exact-line match dies the moment the heading carries its Keep-a-Changelog date
+          # ("## [0.2.0] - 2026-12-23" never equals "## [0.2.0]", the extracted section
+          # comes back empty, and the draft job fails with "no changelog section").
           awk -v ver="## [$VERSION]" '
-            $0 == ver { found = 1; next }
+            index($0, ver) == 1 { found = 1; next }
             found && /^## \[/ { exit }
             found { print }
           ' CHANGELOG.md > "changelog-$VERSION.md"

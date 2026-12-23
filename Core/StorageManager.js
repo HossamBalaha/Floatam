@@ -200,7 +200,7 @@
     }
     // The known families Floatam owns; only these keys are written so an import can never plant
     // junk into the namespaced store.
-    const knownKeys = ["General", "Appearance", "Accessibility", "Voice", "DockPosition", "WindowBounds", "OpenWindows", "PaletteRecents", "WelcomeSeen"];
+    const knownKeys = ["General", "Appearance", "Accessibility", "Voice", "Data", "Privacy", "Desktop", "DockPosition", "DockConfig", "DockProfiles", "WindowBounds", "OpenWindows", "PaletteRecents", "WelcomeSeen", "ToolUsage", "ConsoleHistory", "SecureWorkspace", "MeasurementConsent", "NotesVault", "SavedColors", "IntegrityBaseline", "ExifRedaction", "EnvSessionOverrides", "CustomEditors", "MarkdownDraft", "ThemeBuilder"];
     // Count the keys that actually landed.
     let writtenCount = 0;
     // Write every carried key back into storage (each write guarded so quota never half-imports silently).

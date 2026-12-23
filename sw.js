@@ -8,7 +8,7 @@
 // matters whenever corrected content ships under an already-published version: a same-name cache
 // would keep serving the previously cached assets to installed apps forever. Bump the suffix whenever
 // the published 0.2.0 content changes and the version itself intentionally stays put.
-const CACHE_NAME = "floatam-v0.2.0-r9";
+const CACHE_NAME = "floatam-v0.2.0-r10";
 
 // The precache list: the application shell paths (relative, subpath-safe).
 const PRECACHE_URLS = [
@@ -49,6 +49,9 @@ const PRECACHE_URLS = [
   "./Core/ShellBar.js",
   "./Core/AppKit.js",
   "./Core/AppRegistry.js",
+  "./Core/AuditLog.js",
+  "./Core/ConsolePanel.js",
+  "./Assets/analytics.js",
   "./Apps/FileOpsApp.js",
   "./Apps/ArchiveApp.js",
   "./Apps/TextFormatApp.js",
@@ -57,6 +60,10 @@ const PRECACHE_URLS = [
   "./Apps/FileInfoApp.js",
   "./Apps/ImageMediaApp.js",
   "./Apps/DevToolsApp.js",
+  "./Apps/DevKitApp.js",
+  "./Apps/DataGuardApp.js",
+  "./Apps/ContentStudioApp.js",
+  "./Apps/SystemLabApp.js",
   "./Apps/MarkdownApp.js",
   "./Apps/DiffApp.js",
   "./Apps/ColorApp.js"
@@ -67,15 +74,15 @@ const PRECACHE_URLS = [
 self.addEventListener("install", (event) => {
   // Wait for the precache to settle before activation.
   event.waitUntil(
-    // Delete Floatam's own caches FIRST — including a same-named one. Without this wipe, every
-    // precache fetch below is intercepted by the STILL-ACTIVE previous service worker, whose
-    // cache-first handler would happily serve its old bytes; those stale bytes would then be baked
-    // into this brand-new cache and the update would never actually propagate to offline users.
+    // Open the versioned cache. The install deliberately does NOT delete the old caches first:
+    // wiping them here would destroy the STILL-ACTIVE worker's cache before this one is proven
+    // complete — a single 404 in the precache would then leave the old worker serving an EMPTY
+    // cache and strand offline users (the contract line at the top of this file). The precache
+    // fetches use { cache: "reload" }, which bypasses every HTTP cache (and the previous worker's
+    // handler never intercepts a fetch made from the new worker's own context), so the stale-bytes
+    // concern the old wipe addressed is already covered by the reload semantics.
     caches
-      .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key.indexOf("floatam-") === 0).map((key) => caches.delete(key))))
-      // Now open a truly empty versioned cache.
-      .then(() => caches.open(CACHE_NAME))
+      .open(CACHE_NAME)
       .then((cache) =>
         // Add every shell asset; a single missing core asset fails the install (it retries later
         // with the old, fully-populated cache still serving).
@@ -86,8 +93,6 @@ self.addEventListener("install", (event) => {
           )
         )
       )
-      // Activate immediately after a clean, complete install.
-      .then(() => self.skipWaiting())
   );
 });
 
@@ -149,6 +154,9 @@ self.addEventListener("fetch", (event) => {
     // Let the browser handle everything else.
     return;
   }
+  // The offline fallback response: a plain, honest 503 (never an unhandled rejection or a
+  // respondWith(undefined) TypeError — both surface as console noise and broken pages).
+  const offlineResponse = () => new Response("Floatam is offline and this asset is not cached.", { status: 503, statusText: "Offline", headers: { "Content-Type": "text/plain; charset=utf-8" } });
   // Detect page navigations.
   const isNavigation = event.request.mode === "navigate";
   // Handle navigations network-first.
@@ -168,8 +176,8 @@ self.addEventListener("fetch", (event) => {
           // Return the fresh document.
           return response;
         })
-        // Offline: serve the cached shell.
-        .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./")))
+        // Offline: serve the cached shell, and the honest 503 when even that is missing.
+        .catch(() => caches.match(event.request).then((cached) => cached || caches.match("./")).then((cached) => cached || offlineResponse()))
     );
     // Done with this request.
     return;
@@ -195,6 +203,8 @@ self.addEventListener("fetch", (event) => {
         // Return the network response.
         return response;
       });
-    })
+      // The terminal catch: offline with no cached copy answers with the honest 503 instead of
+      // an unhandled rejection inside respondWith.
+    }).catch(() => offlineResponse())
   );
 });

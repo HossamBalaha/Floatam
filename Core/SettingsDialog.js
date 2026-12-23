@@ -459,6 +459,11 @@
         selector.appendChild(loadingOption);
         // Re-populate when the engine finishes loading.
         window.speechSynthesis.addEventListener("voiceschanged", () => {
+          // A detached selector (the tab re-rendered or the dialog closed) must never receive
+          // the repopulate; the write would land on a dead node.
+          if (!document.contains(selector)) {
+            return;
+          }
           // Read the loaded voices.
           const loaded = window.speechSynthesis.getVoices();
           // Keep the entry only when voices really arrived.
@@ -671,6 +676,11 @@
       if (window.FloatamBridge && window.FloatamBridge.WindowControls) {
         // Ask (synchronously reading is impossible; the state is cached below after the first query).
         window.FloatamBridge.WindowControls("state").then((state) => {
+          // A detached select or one the user already picked must not be reverted by the late
+          // reply (the silent-overwrite race).
+          if (!document.contains(selector) || selector.dataset.userPicked === "1") {
+            return;
+          }
           // Reflect it.
           selector.value = (state && state.ShellMode === "floating") ? "floating" : "standard";
         }).catch(() => {});
@@ -695,6 +705,8 @@
       selector.value = currentMode;
       // Wire the change: the window is recreated through the bridge.
       selector.addEventListener("change", () => {
+        // The user owns the value from here on (a late state reply must not revert it).
+        selector.dataset.userPicked = "1";
         // Only the desktop shell can switch.
         if (window.FloatamBridge && window.FloatamBridge.SwitchShellMode) {
           // Switch it (the page reloads with the new mode).
@@ -1174,7 +1186,7 @@
       // The initial state read (the row may render inside an already-sandboxed shell).
       if (window.FloatamBridge && window.FloatamBridge.ReadSandboxState) {
         // Read it.
-        window.FloatamBridge.ReadSandboxState().then((verdict) => {
+        (window.FloatamBridge.ReadSandboxState() || Promise.resolve({})).catch(() => ({})).then((verdict) => {
           // Apply it.
           if (verdict && verdict.Enabled) {
             // The text.
@@ -1260,7 +1272,9 @@
     // Set the label text.
     label.textContent = rowSpec.Label;
     // Point the label at the control id when the control carries one.
-    label.setAttribute("for", "Setting-" + rowSpec.Key);
+    // The row label carries the key as a data attribute; the for attribute is set later, ONLY
+    // when a control with the matching id exists (a dangling for breaks the a11y association).
+    label.dataset.rowKey = rowSpec.Key;
     // Attach the label.
     textColumn.appendChild(label);
     // Build the description.
@@ -1279,6 +1293,13 @@
     controlColumn.className = "SettingRowControl";
     // Let the spec build its control.
     rowSpec.MakeControl(controlColumn);
+    // Point the label at the control ONLY when a control with the matching id actually mounted
+    // (a dangling for attribute breaks the a11y association and deadens the label click).
+    const expectedId = "Setting-" + rowSpec.Key;
+    if (controlColumn.querySelector("#" + expectedId)) {
+      // The association is real.
+      label.setAttribute("for", expectedId);
+    }
     // Attach the control column.
     row.appendChild(controlColumn);
     // Return the row.
@@ -1583,6 +1604,11 @@
       cancelButton.textContent = "Cancel";
       // Wire the cancel: restore the snapshot.
       cancelButton.addEventListener("click", () => {
+      // Revert the live tutorial preview too (the toggle applies instantly; a cancel that
+      // leaves the hint bar on screen breaks the draft-until-save contract).
+      const storedGeneral = window.Floatam.Storage.Get("General", {}) || {};
+      document.documentElement.dataset.tutorial = storedGeneral.TutorialMode ? "1" : "0";
+      window.Floatam.Utils.Bus.Emit("TutorialModeChanged", { Enabled: storedGeneral.TutorialMode === true });
         // Restore the live state.
         window.Floatam.ThemeEngine.ApplyTheme(restoreSnapshot.Theme);
         // Restore the typography.
@@ -1627,8 +1653,7 @@
       overlay.appendChild(box);
       // Close on the Escape key from anywhere in the document (focus may sit on the body).
       document.addEventListener("keydown", (event) => {
-        // Only when the dialog is visible.
-        if (event.key === "Escape" && overlay && overlay.classList.contains("SettingsVisible")) {
+        if (event.key === "Escape" && overlay && overlay.classList.contains("SettingsVisible") && !(window.Floatam.AppKit && window.Floatam.AppKit.HasPendingConfirm && window.Floatam.AppKit.HasPendingConfirm())) {
           // Stop the default.
           event.preventDefault();
           // Stop the key from cascading into any lower layer (the find bar closes on its own surface).
@@ -1639,6 +1664,9 @@
       });
       // Enter in the search box jumps to the best row and focuses its control.
       searchInput.addEventListener("keydown", (event) => {
+        // (The Enter jump needs the tab switched first; the input handler's switch happens on
+        // typing, but a straight Enter on a cold dialog can outpace it - the guard below re-runs
+        // the same switch before the row query so the jump always finds its row.)
         // Only the Enter key.
         if (event.key !== "Enter") {
           // Skip.

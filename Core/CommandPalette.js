@@ -5,6 +5,8 @@
 
 // Wrap the module in an IIFE.
 (function () {
+  // The window-search de-duplication counter (two windows may share a title).
+  let windowSearchIndex = 0;
   // Hold the module object for this file.
   const Palette = {};
 
@@ -119,9 +121,9 @@
     // The Focus Mode toggle (dims every window but the focused one).
     commands.push({ Id: "Shell:FocusMode", Label: "Toggle Focus Mode", Group: "Shell", Icon: "Eye", Shortcut: "", Keywords: "focus mode dim distraction concentrate spotlight", Action: () => window.Floatam.Windows.SetFocusMode(!window.Floatam.Windows.IsFocusMode()) });
     // The OLED theme (the 13th theme, pure black for OLED screens).
-    commands.push({ Id: "Shell:ThemeOled", Label: "Use OLED Pure Black Theme", Group: "Shell", Icon: "Moon", Shortcut: "", Keywords: "oled black theme pure dark power saving amoled", Action: () => { window.Floatam.ThemeEngine.ApplyTheme("OledBlack"); window.Floatam.Storage.Set("Theme", "OledBlack"); } });
+    commands.push({ Id: "Shell:ThemeOled", Label: "Use OLED Pure Black Theme", Group: "Shell", Icon: "Moon", Shortcut: "", Keywords: "oled black theme pure dark power saving amoled", Action: () => { window.Floatam.ThemeEngine.ApplyTheme("OledBlack"); window.Floatam.Storage.Set("Appearance", Object.assign({}, window.Floatam.Storage.Get("Appearance", {}) || {}, { Theme: "OledBlack" })); } });
     // The global search across open windows (the Ctrl+K extension).
-    commands.push({ Id: "Shell:SearchWindows", Label: "Search Text Inside Open Windows…", Group: "Shell", Icon: "Search", Shortcut: "", Keywords: "search find text inside windows content global", Action: () => { const searchHost = document.querySelector(".PaletteSearchRow input"); if (searchHost) { searchHost.value = "in:"; searchHost.focus(); searchHost.dispatchEvent(new Event("input", { bubbles: true })); } } });
+    commands.push({ Id: "Shell:SearchWindows", Label: "Search Text Inside Open Windows…", Group: "Shell", Icon: "Search", Shortcut: "", KeepOpen: true, Keywords: "search find text inside windows content global", Action: () => { const searchHost = document.querySelector(".PaletteSearchRow input"); if (searchHost) { searchHost.value = "in:"; searchHost.focus(); searchHost.dispatchEvent(new Event("input", { bubbles: true })); } } });
     // The desktop-only companion connection (the Firefox / Safari in-place bridge).
     if (window.Floatam.Companion) {
       // The connect hint command.
@@ -388,7 +390,7 @@
       // Render the match section.
       RenderSection("Inside open windows", windowMatches.map((match) => {
         // The pseudo-command row.
-        return { Id: "WindowSearch:" + match.Title, Label: match.Title + " - " + match.Occurrences + " hit(s)", Group: "Inside open windows", Icon: "Search", Shortcut: "", Keywords: match.Snippet, Action: () => {
+        return { Id: "WindowSearch:" + match.Title + ":" + (windowSearchIndex++) + ":" + match.Occurrences, Label: match.Title + " - " + match.Occurrences + " hit(s)", Group: "Inside open windows", Icon: "Search", Shortcut: "", Keywords: match.Snippet, Action: () => {
           // Focus and flash the window.
           const focusEvent = new MouseEvent("pointerdown", { bubbles: true });
           // Raise it through the standard focus path.
@@ -609,8 +611,13 @@
   function Activate(command) {
     // Record the recent use.
     PushRecent(command.Id);
-    // Close the palette first so focus returns cleanly.
-    Palette.Close();
+    // Close the palette first so focus returns cleanly - EXCEPT for commands that own their
+    // own surface (the in-window search focuses a host inside this overlay; closing first
+    // would make it inert and the command would look dead).
+    if (!command.KeepOpen) {
+      // Close.
+      Palette.Close();
+    }
     // Run the command defensively.
     try {
       // Invoke the action.

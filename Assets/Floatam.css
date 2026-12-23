@@ -3483,6 +3483,66 @@ html[data-compact="1"]:not([data-shell="desktop"]) .FloatWindow {
 }
 
 /* ============================================================
+   NARROW-VIEWPORT FALLBACK — the CSS-only compact mirror
+   The compact rules above ride on html[data-compact="1"], which the resize tracker in
+   Core/AppRegistry.js sets live. When JavaScript never runs (or fails early), nothing sets
+   the attribute — a phone-width visitor would get the full-size dock, footer and windows
+   overflowing the viewport. This block mirrors the compact block's essential density rules
+   under a plain width media query, scoped to documents that do NOT carry the attribute, so
+   the JS path stays the single source when it is alive and the CSS path catches everything
+   else. The two never stack: the attribute selector excludes the JS case.
+   ============================================================ */
+@media (max-width: 759px) {
+  /* The base ratio steps down exactly like the JS compact build. */
+  html:not([data-compact]) {
+    font-size: 15px;
+  }
+
+  /* The dock becomes the denser strip. */
+  html:not([data-compact]) .Dock {
+    gap: 4px;
+    padding: 6px 8px;
+    max-width: calc(100% - 16px);
+    flex-wrap: wrap;
+    justify-content: center;
+    border-radius: 15px;
+  }
+
+  /* The orbs shrink to the compact size. */
+  html:not([data-compact]) .DockOrb {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+
+  /* The footer becomes the denser bar. */
+  html:not([data-compact]) .StatusFooter {
+    height: 38px;
+    padding: 0 10px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* The footer buttons shrink to the compact size. */
+  html:not([data-compact]) .FooterButton {
+    padding: 5px 8px;
+    font-size: 11px;
+  }
+
+  /* The windows never poke past a phone viewport (the no-JS path cannot clamp them). */
+  html:not([data-compact]) .FloatWindow {
+    min-width: 280px;
+    max-width: calc(100vw - 12px);
+  }
+
+  /* The menu panels stay inside the narrow glass. */
+  html:not([data-compact]) .MenuPanel {
+    min-width: 190px;
+    max-width: min(300px, calc(100vw - 24px));
+  }
+}
+
+/* ============================================================
    HARDENING PASS — OS reduced-motion, inner overflow, scrollbars
    ============================================================ */
 

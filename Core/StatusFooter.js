@@ -116,12 +116,9 @@
         // Show the browser prompt (guarded: a consumed event rejects).
         installPromptEvent.prompt();
         // Await the user's choice.
-        const choice = await installPromptEvent.userChoice;
-        // Report it.
-        if (choice && choice.outcome === "accepted") {
-          // Installed.
-          window.Floatam.Toasts.Show("Floatam installed", "Success", "Find it in your applications");
-        }
+        // The outcome toast is owned by the appinstalled listener alone (a toast here fired
+        // twice for one install: once from the click path, once from the event).
+        await installPromptEvent.userChoice;
       } catch (installError) {
         // A consumed prompt is a quiet no-op, never an unhandled rejection.
         window.Floatam.Toasts.Show("Install prompt unavailable", "Info", "Use the browser's own install command");

@@ -939,7 +939,7 @@
       // The registered ids in dock order.
       const registeredIds = window.Floatam.ListApps().filter((appDef) => appDef.Tools && appDef.Tools.length > 0).map((appDef) => appDef.Id);
       // Start from the current effective order.
-      const order = config.Order.length === registeredIds.length ? config.Order.slice() : registeredIds.slice();
+      const order = (function ReconcileOrder() { const known = new Set(registeredIds); const kept = (config.Order || []).filter((id) => known.has(id)); const keptSet = new Set(kept); registeredIds.forEach((id) => { if (!keptSet.has(id)) { kept.push(id); } }); return kept; })();
       // The current position.
       const from = order.indexOf(appId);
       // Nothing to do when absent.
@@ -1564,6 +1564,12 @@
       // Only when the setting is on.
       if (!AutoHideEnabled()) {
         // Never hide otherwise.
+        return;
+      }
+      // The pointer-over guard: a re-armed timer (a window minimized while the pointer never
+      // left the dock) must not tuck the dock out from under the cursor.
+      if (dockRoot.matches(":hover")) {
+        // Stay revealed.
         return;
       }
       // Guard an already-hidden dock.

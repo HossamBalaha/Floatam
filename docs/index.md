@@ -19,8 +19,8 @@
 
 | Fact | Value |
 | --- | --- |
-| Tools | 90 (counted from the code by `scripts/verify-suite.py`) |
-| Apps (dock orbs) | 7 |
+| Tools | 122 (counted from the code by `scripts/verify-suite.py`) |
+| Apps (dock orbs) | 15 |
 | Runtime dependencies | 0 — the web app is plain HTML/CSS/JS |
 | Desktop shell | Electron (optional; portable + installer on every OS) |
 | Current version | {{ floatamVersion }} |

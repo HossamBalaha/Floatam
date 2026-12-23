@@ -42,6 +42,19 @@ flowchart TB
   Shell --> Apps[The fifteen apps - 122 tools]
 ```
 
+## The suite in pictures
+
+| Screenshot | What it shows |
+| --- | --- |
+| ![The desktop booted, dock and shell bar ready](_static/screenshots/01DesktopBooted.png) | A fresh boot: the shell bar, the dock and an empty desktop |
+| ![A dock orb hovered, the tool fan cascading](_static/screenshots/02DockHoverFan.png) | Hovering a dock orb fans out its tools |
+| ![A menu opened by hover, switching between menus](_static/screenshots/03MenuHoverSwitch.png) | The menu bar: hover switches between open menus |
+| ![A dark theme applied across the shell](_static/screenshots/04DarkTheme.png) | One of the 13 themes, applied before first paint |
+| ![The command palette open with fuzzy results](_static/screenshots/05CommandPalette.png) | The `Ctrl+K` command palette with fuzzy results |
+| ![The settings dialog on its vertical rail](_static/screenshots/06SettingsDialog.png) | The settings dialog: the vertical rail, the flat search, the draft-until-save rows |
+| ![The suite booted from file:// with no server](_static/screenshots/07FileProtocolBoot.png) | The whole suite running from `file://` — no server, no install |
+| ![The desktop shell's transparent splash](_static/screenshots/08SplashShell.png) | The desktop shell's floating splash window |
+
 | Shell capability | Detail |
 | --- | --- |
 | **The dock** | Drag it anywhere (grip handle; double-click resets; arrow keys nudge), reorder/hide orbs, build custom orbs, auto-hide to a reveal strip |

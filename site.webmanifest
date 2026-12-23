@@ -1,7 +1,7 @@
 {
   "name": "Floatam — the floating app suite",
   "short_name": "Floatam",
-  "description": "79 everyday file, text and media tools as floating, draggable apps. Portable, installable, zero dependencies.",
+  "description": "122 everyday file, text and media tools as floating, draggable apps. Portable, installable, zero dependencies.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

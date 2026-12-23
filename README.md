@@ -38,6 +38,16 @@ Floatam rebuilds the classic Windows right-click suite (the one that lived in yo
 2. **Hover a dock orb** — the tools fan out; click one. **Drop files anywhere** to load them.
 3. **Press `Ctrl+K`** — every tool is one fuzzy search away (type `in:` to search inside open windows).
 
+<details> <summary><b>💡 First steps for a new session</b></summary>
+
+- **Every tool floats** — drag a window by its title bar, resize from the corner grip, snap it to a screen edge, or send it to the tray; the dock (bottom) fans your tools out on hover and hides when you don't need it.
+- **Load files three ways** — drop them anywhere on the desktop, use a tool's Open button, or enable the local companion (Settings → Privacy) for real folder access with the exact command printed for anything the browser sandbox cannot do.
+- **Find anything with `Ctrl+K`** — tools, windows, settings rows and commands; `in:` searches inside open windows.
+- **Everything is a setting** — `Ctrl+,` opens 8 tabs of settings with a flat search that jumps straight to any row.
+- **Nothing leaves your machine** — all 122 tools run locally; the page's CSP blocks every third-party origin.
+
+</details>
+
 ```bash
 # or run it from a clone (no install step, no server needed)
 git clone https://github.com/HossamBalaha/Floatam.git
